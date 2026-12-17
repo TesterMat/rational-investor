@@ -294,7 +294,8 @@ def update(now: datetime, state: dict, out_path: Path, fetcher=fetch_feed, cfg: 
     tr.setdefault("sources", {})
     tr.setdefault("since", now.isoformat())
     last = tr.get("updated")
-    if not force and last and now - datetime.fromisoformat(last) < REFRESH and out_path.exists():
+    worked = any(x.get("okAt") for i, x in tr["sources"].items() if i != "sec")  # po całkowitej porażce próbuj od razu
+    if not force and worked and last and now - datetime.fromisoformat(last) < REFRESH and out_path.exists():
         return 0
     cfg = cfg or load_config()
     cat = catalog()
