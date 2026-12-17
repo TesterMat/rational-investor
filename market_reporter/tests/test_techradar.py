@@ -129,3 +129,9 @@ def test_new_york_time_across_dst_mismatch_weeks():
     assert tr.local_to_iso("2026-10-27", "16:30", "America/New_York") == "2026-10-27T16:30:00-04:00"
     assert tr.announced_date("Company to Report Results on Jan. 5", datetime(2026, 12, 20, tzinfo=timezone.utc)) == "2027-01-05"
     assert tr.canonical("HTTPS://IR.Example.com/a/?utm_source=x&id=7#top") == "https://ir.example.com/a?id=7"
+
+
+def test_request_headers_are_ascii():
+    for k, v in tr.UA.items():
+        (k + v).encode("latin-1")  # nagłówki HTTP nie przyjmują polskich znaków
+    assert (k + v).isascii()

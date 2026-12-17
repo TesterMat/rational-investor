@@ -27,7 +27,7 @@ SCHEMA = 1
 CONFIG = Path(__file__).parent / "techradar_sources.json"
 REFRESH = timedelta(minutes=25)
 KEEP_DAYS = 90
-UA = {"User-Agent": "RationalInvestor/1.0 (czytnik kanałów RSS)"}
+UA = {"User-Agent": "RationalInvestor/1.0 (RSS reader)"}
 NY = ZoneInfo("America/New_York")
 
 # Jedyny zestaw pól dopuszczony do publicznego pliku (reszta jest odrzucana przy eksporcie).
