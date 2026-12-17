@@ -2,6 +2,8 @@
 import json
 from datetime import datetime, timezone
 
+import pytest
+
 from market_reporter import techradar as tr
 
 NOW = datetime(2026, 12, 17, 22, tzinfo=timezone.utc)
@@ -135,3 +137,40 @@ def test_request_headers_are_ascii():
     for k, v in tr.UA.items():
         (k + v).encode("latin-1")  # nagłówki HTTP nie przyjmują polskich znaków
     assert (k + v).isascii()
+
+
+def test_official_nasdaq_announcement_and_effective_date_are_distinct(tmp_path):
+    cfg = tr.load_config()
+    cfg["feeds"] = []
+    state = {}
+    path = tmp_path / "tech-radar.json"
+    now = datetime(2026, 12, 17, 22, tzinfo=timezone.utc)
+    tr.update(now, state, path, cfg=cfg, force=True)
+    doc = json.loads(path.read_text())
+    records = [r for r in doc["records"] if r["title"] == "Anthropic — wejście do Nasdaq-100"]
+    event = next(r for r in records if r["kind"] == "termin")
+    announcement = next(r for r in records if r["kind"] == "komunikat")
+    assert event["scheduledAt"] == "2026-12-21" and event["publishedAt"] is None
+    assert announcement["publishedAt"] == "2026-12-03" and announcement["scheduledAt"] is None
+    assert event["relatedIds"] == [announcement["id"]] and announcement["relatedIds"] == [event["id"]]
+    assert event["entities"][0]["id"] == "ANT"
+    assert doc["companies"]["ANT"]["country"] == "USA"
+    assert any("AAPL" in (r["from"], r["to"]) for r in doc["relationships"])
+    tr.update(now, state, path, cfg=cfg, force=True)
+    assert len(json.loads(path.read_text())["records"]) == len(doc["records"])
+
+
+def test_failed_rss_response_is_not_reported_as_success(monkeypatch):
+    from io import BytesIO
+
+    monkeypatch.setattr("urllib.request.urlopen", lambda *args, **kw: BytesIO(b"<html>not an RSS feed</html>"))
+    with pytest.raises(RuntimeError, match="poprawnego kanału"):
+        tr.fetch_feed("https://publisher.example/rss")
+    assert tr.UA["User-Agent"].isascii()
+
+
+def test_general_company_newsroom_can_require_technology_topic():
+    source = {"publisher": "Example", "kind": "komunikat", "entities": ["NVDA"], "require_topic": True}
+    entries = [entry("Visiting city parks", "https://example.test/parks"),
+               entry("The latest semiconductor release", "https://example.test/chip")]
+    assert [r["title"] for r in tr.from_feed(source, entries, CAT, NOW)] == ["The latest semiconductor release"]

@@ -1,0 +1,81 @@
+[
+  {
+    "kind": "event",
+    "title": "Anthropic — wejście do Nasdaq-100",
+    "source": "Nasdaq",
+    "url": "https://ir.nasdaq.com/news-releases/news-release-details/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual",
+    "published_at": "2026-12-03",
+    "scheduled_at": "2026-12-21",
+    "company": "ANT",
+    "detail": "Nasdaq ogłosił zmianę 3 grudnia. Ma obowiązywać przed otwarciem sesji 21 grudnia."
+  },
+  {
+    "kind": "event",
+    "title": "Micron — konferencja wynikowa za I kwartał roku finansowego 2027",
+    "source": "Micron Investor Relations",
+    "url": "https://investors.micron.com/events-and-presentations/event-details/2026/Microns-First-Quarter-2027-Financial-Call/default.aspx",
+    "scheduled_at": "2026-12-17T16:30:00-05:00",
+    "company": "MU"
+  },
+  {
+    "kind": "event",
+    "title": "CES 2027 — targi technologii, 6–9 stycznia",
+    "source": "Consumer Technology Association",
+    "url": "https://www.ces.tech/about-ces/about-ces/",
+    "scheduled_at": "2027-01-06"
+  },
+  {
+    "kind": "event",
+    "title": "Qualcomm — wystąpienie Cristiano Amona na CES Foundry",
+    "source": "Consumer Technology Association",
+    "url": "https://www.ces.tech/press-releases/qualcomm-president-and-ceo-cristiano-amon-to-headline-first-ces-foundry-keynote-as-program-expands-to-three-days",
+    "published_at": "2026-12-14",
+    "scheduled_at": "2027-01-06T10:40:00-08:00",
+    "company": "QCOM"
+  },
+  {
+    "kind": "news",
+    "title": "Micron i Apple ogłaszają umowy dotyczące pamięci do modemów 5G",
+    "source": "Micron Investor Relations",
+    "url": "https://investors.micron.com/news/press-release/2026/Micron-and-Apple-Expand-Partnership-with-American-made-Memory/",
+    "published_at": "2026-12-16",
+    "company": "MU",
+    "also": [
+      "AAPL"
+    ]
+  },
+  {
+    "kind": "news",
+    "title": "Micron ogłasza inwestycję w zaawansowane pakowanie pamięci HBM w Nowym Jorku",
+    "source": "Micron Investor Relations",
+    "url": "https://investors.micron.com/news/press-release/2026/Micron-to-Invest-25-Billion-in-Marcy-New-York-for-its-First-U-S--Advanced-Packaging-Site-for-High-Bandwidth-Memory/default.aspx",
+    "published_at": "2026-12-17",
+    "company": "MU"
+  },
+  {
+    "kind": "bank",
+    "title": "Goldman Sachs Research — wykorzystanie agentów AI w obsłudze klientów",
+    "source": "Goldman Sachs Insights",
+    "url": "https://www.goldmansachs.com/insights/articles/ai-agents-go-beyond-productivity-to-drive-client-engagement",
+    "published_at": "2026-12-14",
+    "sector": "AI i platformy"
+  },
+  {
+    "kind": "industry",
+    "title": "Anthropic Economic Index — grudniowy raport o używaniu Claude’a",
+    "source": "Anthropic",
+    "url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+    "published_at": "2026-12-15",
+    "company": "ANT",
+    "detail": "Raport zestawia ankiety użytkowników z danymi o użyciu Claude’a. Metodologia i zakres próby są w raporcie."
+  },
+  {
+    "kind": "industry",
+    "title": "Anthropic Economic Index — udostępnienie danych za okres do października 2026",
+    "source": "Anthropic",
+    "url": "https://www.anthropic.com/research/economic-index-data-release-december-2026",
+    "published_at": "2026-12-15",
+    "company": "ANT",
+    "detail": "Wydanie obejmuje miesięczne dane dotyczące Chat i Cowork, API oraz Claude Code."
+  }
+]

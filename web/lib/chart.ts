@@ -81,3 +81,6 @@ export function usSession(session: Data["session"], now = Date.now()): { label: 
   if (now >= close && now < close + 4 * 3600e3) return { label: "handel po sesji (after-hours)", cls: "text-amber-400" };
   return { label: "rynek w USA zamknięty", cls: "text-neutral-400" };
 }
+
+/** Nazwa pliku tak jak w eksporcie agenta. */
+export const chartFileStem = (ticker: string) => ticker.replace(/[^A-Za-z0-9.-]/g, "_");

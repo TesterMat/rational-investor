@@ -15,7 +15,7 @@ import { useRadar, type Radar } from "@/lib/radar";
 import { perShare, type Inputs, type Scenario } from "@/lib/valuation";
 import type { Portfolio } from "@/lib/tools";
 import {
-  DAILY, INTRADAY, aggregate, companyEvents, dayOf, isIntraday, rangeStats, toBars, usSession,
+  DAILY, INTRADAY, aggregate, chartFileStem, companyEvents, dayOf, isIntraday, rangeStats, toBars, usSession,
   type Bar, type ChartEvent, type Interval, type RawCandle,
 } from "@/lib/chart";
 
@@ -38,7 +38,7 @@ function bucket(c: RawCandle[], seconds: number): RawCandle[] {
   return out;
 }
 
-const chartUrl = (ticker: string) => `${BASE}/data/charts/${ticker.replace(/[^A-Za-z0-9.-]/g, "_")}.json`;
+const chartUrl = (ticker: string) => `${BASE}/data/charts/${chartFileStem(ticker)}.json`;
 const TABS = ["Notowania", "Przegląd", "Fakty", "Wartość", "Zarząd", "Kalendarz", "Moja pozycja", "Charlie"] as const;
 
 // Wykres pokazuje czas UTC, więc słupki śróddzienne przesuwamy o strefę przeglądarki (czas polski u użytkownika w Polsce).
@@ -153,7 +153,6 @@ function Inner() {
   const [vis, setVis] = useState("");
   const [cmp, setCmp] = useState<string[]>([]);
   const [cmpDocs, setCmpDocs] = useState<Record<string, ChartDoc>>({});
-  const [explain, setExplain] = useState<{ busy: boolean; text: string }>({ busy: false, text: "" });
   const [ask, setAsk] = useState<{ q: string; busy: boolean; text: string }>({ q: "", busy: false, text: "" });
   const t = ticker || params.get("t") || rows.find((r) => !r.type)?.ticker || "";
   const intraday = isIntraday(view.interval);
@@ -162,7 +161,7 @@ function Inner() {
   useEffect(() => {
     if (!t) return;
     let alive = true;
-    setDaily(null); setExplain({ busy: false, text: "" });
+    setDaily(null);
     fetch(chartUrl(t), { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d) => { if (alive) setDaily(d); })
@@ -257,14 +256,6 @@ function Inner() {
   const ranges = intraday ? ["1D", "5D", "1M", "MAX"] : ["1M", "3M", "6M", "YTD", "1R", "3L", "5L", "MAX"];
   const set = (p: Partial<View>) => { setView({ ...view, ...p }); setCustom({ from: "", to: "" }); };
 
-  const runExplain = () => {
-    if (!stats) return;
-    setExplain({ busy: true, text: "" });
-    fetch("/api/explain", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ticker: t, from: stats.from, to: stats.to, stats: { ...stats, porownanie: cmpStats.map((c) => ({ nazwa: c.name, zmiana_proc: c.s?.pct })) } }) })
-      .then(async (r) => { const d = await r.json(); setExplain({ busy: false, text: d.text || d.error || "Brak odpowiedzi." }); })
-      .catch(() => setExplain({ busy: false, text: `Wyjaśnienie działa tylko w panelu lokalnym. W Telegramie napisz: /dlaczego ${t} od ${stats.from} do ${stats.to}` }));
-  };
   const runAsk = () => {
     if (!ask.q.trim()) return;
     setAsk({ ...ask, busy: true, text: "" });
@@ -344,16 +335,16 @@ function Inner() {
                 </ul>
               )}
               {cmpStats.length > 0 && <Src>Zwroty liczone od wspólnego początku widocznego okresu, w walutach lokalnych, bez dywidend. Porównanie pokazuje, czy rośnie spółka, branża czy cały rynek – nie dowodzi jakości zarządu.</Src>}
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button onClick={runExplain} disabled={explain.busy} className="rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold disabled:opacity-50">{explain.busy ? "Analizuję…" : "Wyjaśnij ten wzrost lub spadek"}</button>
-                {explain.text && speech.supported && <button onClick={() => (speech.playing ? speech.stop() : speech.play("x", explain.text))} className="rounded-lg border border-neutral-700 px-3 py-2 text-sm">{speech.playing ? "⏹ zatrzymaj" : "🎧 przeczytaj na głos"}</button>}
+              <div className="mt-4">
+                <Link className="inline-flex rounded-lg bg-sky-800 px-3 py-2 text-sm font-semibold text-sky-50"
+                  href={`/publikacje/?${new URLSearchParams({ t, od: stats.from, do: stats.to })}`}>
+                  Publikacje spółki z tego okresu
+                </Link>
               </div>
-              {explain.text && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed">{explain.text}</p>}
               <div className="mt-4">
                 <div className="text-xs text-neutral-500">Udokumentowane wydarzenia w tym okresie</div>
                 {visEvents.length ? <EventList events={visEvents} /> : <p className="text-sm text-neutral-500">Brak zweryfikowanych danych: baza agenta nie ma wydarzeń z tego okresu (zbiera je od chwili uruchomienia).</p>}
               </div>
-              <Src>Zbieżność w czasie nie dowodzi przyczyny. Wykres pomaga zrozumieć historię spółki – nie przewiduje następnego ruchu.</Src>
             </Card>
           )}
 

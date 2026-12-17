@@ -52,21 +52,21 @@ export function Details({ summary, children }: { summary: string; children: Reac
 }
 
 const GROUPS = [
-  ["Informacje", [["/", "Fakty", "📰"], ["/kalendarz/", "Kalendarz", "📅"], ["/spolki/", "Spółki", "🏢"], ["/swiat/", "Świat", "🌍"], ["/radar/", "Radar", "📡"]]],
-  ["Analizy", [["/analizy/", "Pulpit analiz", "☀️"], ["/wykres/", "Spółka", "📈"], ["/zmiennosc/", "Zmienność", "🌡️"], ["/sygnaly/", "Sygnały", "🧭"]]],
-  ["Kapitał", [["/wycena/", "Wycena", "⚖️"], ["/portfel/", "Portfel", "💼"],
-    ["/decyzja/", "Decyzja", "🛡️"], ["/alerty/", "Alerty", "⚡"]]],
+  ["Rynek technologii", [["/", "Rynek dziś", "☀️"], ["/publikacje/", "Publikacje", "📄"],
+    ["/powiazania/", "Powiązania", "🔗"], ["/kalendarz/", "Kalendarz", "📅"], ["/wykres/", "Wykresy", "📈"]]],
+  ["Narzędzia", [["/swiat/", "Świat", "🌍"], ["/spolki/", "Obserwowane spółki", "🏢"], ["/radar/", "Radar wypowiedzi", "📡"],
+    ["/alerty/", "Alerty", "⚡"], ["/zmiennosc/", "Zmienność", "🌡️"], ["/sygnaly/", "Sygnały", "🧭"],
+    ["/wycena/", "Wycena", "⚖️"], ["/portfel/", "Portfel", "💼"], ["/decyzja/", "Decyzja", "🛡️"]]],
 ] as const;
 
 /** Telefon: dolny pasek przewijany w bok. Komputer: stały panel boczny z grupami. */
 export function Nav() {
   const path = usePathname();
-  const isActive = (href: string) => (href === "/" ? path === "/" : !!path?.startsWith(href.slice(0, -1)));
+  const isActive = (href: string) => (path === href || path === href.slice(0, -1) || (href === "/kalendarz/" && path?.replace(/\/$/, "") === "/terminy"));
   return (
     <nav aria-label="Nawigacja" className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-800 bg-neutral-950/95 backdrop-blur md:inset-y-0 md:left-0 md:right-auto md:w-56 md:overflow-y-auto md:border-r md:border-t-0 md:px-3 md:py-5">
       <div className="hidden px-2 md:block">
         <div className="text-base font-extrabold tracking-wide">RATIONAL <span className="text-sky-400">INVESTOR</span></div>
-        <div className="text-[10px] tracking-widest text-neutral-500">FAKTY · WARTOŚĆ · DYSCYPLINA</div>
       </div>
       <div className="flex overflow-x-auto pb-[env(safe-area-inset-bottom)] md:block md:overflow-visible">
         {GROUPS.map(([group, tabs]) => (

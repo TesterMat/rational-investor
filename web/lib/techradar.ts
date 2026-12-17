@@ -1,5 +1,6 @@
 "use client";
 import { useJson } from "@/lib/data";
+import type { Relationship, TechCompany } from "@/lib/tech-radar";
 
 export type SourceRef = { publisher: string; document: string; url: string; role: string; access: string; checkedAt: string };
 export type TechRecord = {
@@ -13,6 +14,7 @@ export type TechSource = { id: string; publisher: string; kind: string; url: str
 export type RegistryRow = { group: string; publisher: string; url?: string | null; frequency: string; frequencyBasis: string; access: string };
 export type TechRadar = {
   schema: number; generatedAt: string; coverageFrom: string; keepDays: number; kinds: Record<string, string>;
+  companies?: Record<string, TechCompany>; relationships?: Relationship[];
   sources: TechSource[]; registry: RegistryRow[]; records: TechRecord[];
 };
 
@@ -31,7 +33,7 @@ export const when = (v: string | null) => {
 };
 
 /** Plik .ics: sam dzień = pozycja całodniowa bez alarmu; znana godzina = wydarzenie z przypomnieniem. */
-export function termIcs(r: TechRecord) {
+export function termIcs(r: Pick<TechRecord, "id" | "title" | "status" | "scheduledAt"> & { sourceRefs: Pick<SourceRef, "publisher" | "url">[] }) {
   if (!r.scheduledAt || r.status === "odwołany") return;
   const esc = (s: string) => (s || "").replace(/[,;\\]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
   const stamp = (x: Date) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
