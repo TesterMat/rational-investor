@@ -75,7 +75,8 @@ def refresh_slow(state: dict, now: datetime, force: bool = False) -> None:
                               "history": fundamentals.history(c["ticker"])})
         state["companies"] = companies
         state["refreshed"]["companies"] = now.isoformat()
-    if force or _stale(state, "calendar", now):
+    # brak wydarzeń typu "index" = stan sprzed dodania terminów z reguł: odśwież od razu
+    if force or _stale(state, "calendar", now) or not any(e.get("type") == "index" for e in state.get("calendar", [])):
         events, cal_status = calendar_events.fetch_calendar(
             now, list(dict.fromkeys([c["ticker"] for c in config.WATCHLIST] + world.stock_tickers())))
         status.update(cal_status)

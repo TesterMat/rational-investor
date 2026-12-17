@@ -1,0 +1,14 @@
+{
+  "_opis": "Cykliczne publikacje (np. raporty banków). Dodawaj tylko terminy, które da się potwierdzić. Pola: title, rule ('weekly'), weekday (0 = poniedziałek ... 6 = niedziela), type, source, url, note. Raporty banków są zwykle tylko dla klientów - publicznie dostępne są omówienia w mediach.",
+  "events": [
+    {
+      "title": "Morgan Stanley: cotygodniowa nota strategów akcji (Weekly Warm-up, Mike Wilson)",
+      "rule": "weekly",
+      "weekday": 0,
+      "type": "raport",
+      "source": "Morgan Stanley - Thoughts on the Market (publiczny podcast); sama nota tylko dla klientów banku",
+      "url": "https://www.morganstanley.com/ideas/thoughts-on-the-market-wilson",
+      "note": "Dzień według doniesień prasowych z lat 2022-2025 (nota opisywana jako poniedziałkowa); bank nie publikuje oficjalnego harmonogramu, godzina nieznana. To opinia stratega, nie fakt o spółce."
+    }
+  ]
+}

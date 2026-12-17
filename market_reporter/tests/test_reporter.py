@@ -822,3 +822,20 @@ def test_decision_engine(tmp_path, monkeypatch):
     perf = dec.performance(losers)
     assert perf["suspended"] and perf["hit_rate"] == 0.0 and perf["expected_rate"] == 80.0
     assert not dec.performance({"signals": losers["signals"][:9], "days": []})["suspended"]
+
+
+def test_rule_based_schedule():
+    from datetime import date
+    from market_reporter import schedule
+
+    assert schedule.third_friday(2026, 12) == date(2026, 12, 18)
+    now = datetime(2026, 12, 17, 12, tzinfo=timezone.utc)
+    ev = schedule.events(now)
+    by = {(e["title"][:22], e["date"][:10]) for e in ev}
+    # zgodne z opublikowanymi datami grudnia 2026: ogłoszenie 11.12, wejście w życie 21.12
+    assert ("Nasdaq-100: coroczna r", "2026-12-21") in by and ("Nasdaq-100: ogłoszenie", "2026-12-11") in by
+    assert ("Nasdaq-100: kwartalny ", "2027-03-22") in by
+    assert any(e["type"] == "13f" and e["date"].startswith("2027-02-15") for e in ev)  # 14.02.2027 to niedziela
+    mondays = [e for e in ev if e["type"] == "raport"]
+    assert len(mondays) == schedule.WEEKS_AHEAD and mondays[0]["date"].startswith("2026-12-21")
+    assert all(not e["confirmed"] and e["note"] and e["url"] for e in ev)

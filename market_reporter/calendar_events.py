@@ -7,7 +7,7 @@ import re
 import urllib.request
 from datetime import datetime, timedelta
 
-from . import config
+from . import config, schedule
 
 log = logging.getLogger(__name__)
 UA = {"User-Agent": "Mozilla/5.0 (RationalInvestor calendar)"}
@@ -63,6 +63,31 @@ EXPLAINERS = {
         "spadek": "Słabsze prognozy, spadające marże, rosnące koszty (np. infrastruktury AI).",
         "w_cenie": "Przy wysokich oczekiwaniach nawet dobre wyniki mogą spowodować spadek.",
         "obserwuj": "Przychody, marża brutto, FCF, prognozy, komentarze zarządu na konferencji.",
+    },
+    "index": {
+        "co": "Zmiana składu lub wag indeksu. Nasdaq-100: rekonstytucja w grudniu i przeglądy w marcu, czerwcu i wrześniu; od 1 maja 2026 działa też szybka ścieżka (Fast Entry) - nowo notowana spółka z czołowej 40 pod względem kapitalizacji może wejść po 15 sesjach, poza kalendarzem.",
+        "dlaczego": "Fundusze i ETF-y odwzorowujące indeks muszą kupić spółki, które wchodzą, i sprzedać te, które wypadają.",
+        "mechanizm": "Wymuszony popyt lub podaż akcji w okolicach daty zmiany. To przepływ kapitału, a nie zmiana wartości przedsiębiorstwa.",
+        "wzrost": "Wejście do indeksu - zwykle przejściowy popyt ze strony funduszy pasywnych.",
+        "spadek": "Usunięcie z indeksu albo obniżenie wagi.",
+        "w_cenie": "Często tak: rynek spekuluje o zmianach przed ogłoszeniem, a po dacie wejścia efekt bywa odwracany.",
+        "obserwuj": "Oficjalny komunikat operatora indeksu, obroty w dniu zmiany, kurs w kolejnych tygodniach.",
+    },
+    "13f": {
+        "co": "Termin, do którego zarządzający powyżej 100 mln USD ujawniają w SEC posiadane akcje (formularz 13F).",
+        "dlaczego": "Pokazuje, co kupowali i sprzedawali znani inwestorzy.",
+        "mechanizm": "Media nagłaśniają zmiany w znanych portfelach, co bywa krótkotrwałym impulsem dla kursu.",
+        "wzrost": "Ujawnienie nowej dużej pozycji znanego inwestora.", "spadek": "Ujawnienie redukcji lub wyjścia z pozycji.",
+        "w_cenie": "Dane są opóźnione o około 45 dni - pozycja mogła już zostać zmieniona.",
+        "obserwuj": "Dokumenty 13F-HR w SEC EDGAR; nie obejmują pozycji krótkich ani większości instrumentów pochodnych.",
+    },
+    "raport": {
+        "co": "Cykliczna publikacja analityków banku inwestycyjnego (pełna treść zwykle tylko dla klientów banku).",
+        "dlaczego": "Opinie dużych banków są szeroko cytowane i potrafią przesunąć nastroje na rynku.",
+        "mechanizm": "To opinia i prognoza, a nie nowe dane o spółkach - działa głównie na nastroje.",
+        "wzrost": "Podniesienie prognoz lub bardziej optymistyczny ton.", "spadek": "Obniżenie prognoz lub ostrzeżenie przed korektą.",
+        "w_cenie": "Stanowisko stratega jest zwykle znane; reakcję wywołuje zmiana zdania.",
+        "obserwuj": "Czy zmieniły się liczby (prognozy zysków, poziom docelowy), czy tylko ton; sprawdzalność wcześniejszych prognoz autora.",
     },
 }
 
@@ -191,7 +216,8 @@ def fetch_calendar(now: datetime, tickers: list[str]) -> tuple[list[dict], dict]
     events, status = [], {}
     for name, fn in (("Federal Reserve (FOMC)", lambda: _fomc(now)),
                      ("BLS (CPI, PPI, rynek pracy)", lambda: _ics_events("https://www.bls.gov/schedule/news_release/bls.ics", now)),
-                     ("Wyniki spółek (Yahoo)", lambda: _earnings(tickers)),
+                     ("Wyniki spółek i banków (Yahoo)", lambda: _earnings(list(dict.fromkeys(tickers + schedule.BANKS)))),
+                     ("Indeksy, 13F, raporty banków (reguły)", lambda: schedule.events(now)),
                      ("Debiuty giełdowe - IPO (Nasdaq)", lambda: _ipos(now))):
         try:
             got = fn()

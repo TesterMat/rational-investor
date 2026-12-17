@@ -5,7 +5,7 @@ import { plTime, useData } from "@/lib/data";
 import { downloadIcs, useRadar } from "@/lib/radar";
 
 const RANGES = [["Dziś", 1], ["Tydzień", 7], ["Miesiąc", 31], ["Kwartał", 92], ["Rok", 366]] as const;
-const TYPE_LABEL: Record<string, string> = { zapowiedz: "Zapowiedź (RADAR)", wlasne: "Twoje", fomc: "Fed", cpi: "Inflacja CPI", ppi: "Inflacja PPI", jobs: "Rynek pracy", gdp: "PKB", earnings: "Wyniki", ipo: "Debiut (IPO)" };
+const TYPE_LABEL: Record<string, string> = { zapowiedz: "Zapowiedź (RADAR)", wlasne: "Twoje", fomc: "Fed", cpi: "Inflacja CPI", ppi: "Inflacja PPI", jobs: "Rynek pracy", gdp: "PKB", earnings: "Wyniki", ipo: "Debiut (IPO)", index: "Indeks", "13f": "Raporty funduszy (13F)", raport: "Raport banku" };
 
 export default function Calendar() {
   const { data } = useData();
@@ -38,7 +38,7 @@ export default function Calendar() {
           <Card key={i} title={e.title} right={<span className="shrink-0 text-sm tabular-nums text-neutral-300">{plTime(e.date)}</span>}>
             <div className="mb-2 flex flex-wrap gap-2">
               <Badge>{TYPE_LABEL[e.type] || e.type}</Badge>
-              <Badge kind={e.confirmed ? "ok" : "warn"}>{e.confirmed ? "Termin oficjalny" : "Termin niepotwierdzony"}</Badge>
+              <Badge kind={e.confirmed ? "ok" : "warn"}>{e.confirmed ? "Termin oficjalny" : ["index", "13f", "raport"].includes(e.type) ? "Termin wyliczony z reguły" : "Termin niepotwierdzony"}</Badge>
             </div>
             {e.note && <p className="mb-2 text-xs text-neutral-400">{e.note}</p>}
             {ex && (
