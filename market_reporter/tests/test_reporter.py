@@ -839,3 +839,19 @@ def test_rule_based_schedule():
     mondays = [e for e in ev if e["type"] == "raport"]
     assert len(mondays) == schedule.WEEKS_AHEAD and mondays[0]["date"].startswith("2026-12-21")
     assert all(not e["confirmed"] and e["note"] and e["url"] for e in ev)
+
+
+def test_intraday_export(tmp_path):
+    import json
+    from datetime import timedelta
+    from market_reporter import intraday
+
+    now = datetime(2026, 12, 17, 15, tzinfo=timezone.utc)
+    bars = [[1797519000 + 60 * i, 1, 2, 0.5, 1.5, 10] for i in range(3)]
+    state, calls = {}, []
+    fake = lambda ts: calls.append(ts) or {"NVDA": {"1m": bars, "5m": bars, "1h": []}, "XXX": {"1m": [], "5m": [], "1h": []}}  # noqa: E731
+    assert intraday.update(now, state, tmp_path / "intraday", ["NVDA", "XXX"], fake) == 1
+    doc = json.loads((tmp_path / "intraday" / "NVDA.json").read_text())
+    assert doc["bars"]["1m"] == bars and "opóźnione" in doc["source"] and not (tmp_path / "intraday" / "XXX.json").exists()
+    assert intraday.update(now + timedelta(minutes=5), state, tmp_path / "intraday", ["NVDA"], fake) == 0 and len(calls) == 1
+    assert intraday.update(now + timedelta(minutes=11), state, tmp_path / "intraday", ["NVDA"], fake) == 1

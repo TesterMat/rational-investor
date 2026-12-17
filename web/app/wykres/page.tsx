@@ -27,6 +27,17 @@ type View = { interval: Interval; range: string; kind: "Linia" | "Świece"; scal
 const RANGE_DAYS: Record<string, number> = { "1D": 1, "5D": 5, "1M": 31, "3M": 92, "6M": 183, YTD: -1, "1R": 366, "3L": 1096, "5L": 1827, MAX: 0 };
 const COLORS = ["#fbbf24", "#34d399", "#c084fc", "#f472b6"];
 // Nazwa pliku wykresu tak, jak zapisuje ją agent (znaki spoza liter, cyfr, kropki i myślnika zamienia na "_").
+/** Łączy świece 5-minutowe w dłuższe (granice wg zegara); niczego nie dopisuje. */
+function bucket(c: RawCandle[], seconds: number): RawCandle[] {
+  const out: RawCandle[] = [];
+  for (const [t, o, h, l, cl, v] of c as [number, number, number, number, number, number][]) {
+    const k = Math.floor(t / seconds) * seconds, last = out[out.length - 1] as [number, number, number, number, number, number] | undefined;
+    if (last && last[0] === k) { last[2] = Math.max(last[2], h); last[3] = Math.min(last[3], l); last[4] = cl; last[5] += v; }
+    else out.push([k, o, h, l, cl, v]);
+  }
+  return out;
+}
+
 const chartUrl = (ticker: string) => `${BASE}/data/charts/${ticker.replace(/[^A-Za-z0-9.-]/g, "_")}.json`;
 const TABS = ["Notowania", "Przegląd", "Fakty", "Wartość", "Zarząd", "Kalendarz", "Moja pozycja", "Charlie"] as const;
 
@@ -166,7 +177,20 @@ function Inner() {
     const load = () => fetch(`/api/bars?t=${encodeURIComponent(t)}&i=${view.interval}`, { cache: "no-store" })
       .then(async (r) => { const d = await r.json(); if (!r.ok) throw new Error(d.error || "błąd"); return d as ChartDoc; })
       .then((d) => { if (alive) { setIntra({ key, bars: toBars(d.candles), source: d.source }); setErr(d.candles.length < 2 ? "Brak zweryfikowanych danych dla tego interwału." : ""); } })
-      .catch((e) => { if (alive) setErr(String(e).includes("Unexpected") || String(e).includes("Failed") ? "Interwały minutowe i godzinne działają tylko w panelu lokalnym (agent uruchomiony na Twoim komputerze)." : String(e.message || e)); });
+      .catch((e) => {
+        if (!(String(e).includes("Unexpected") || String(e).includes("Failed"))) { if (alive) setErr(String(e.message || e)); return; }
+        // strona bez lokalnego panelu: świece zapisane przez agenta przy ostatnim cyklu
+        return fetch(`${BASE}/data/intraday/${t.replace(/[^A-Za-z0-9.-]/g, "_")}.json`, { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+          .then((d: { source: string; updated: string; bars: Record<string, RawCandle[]> }) => {
+            const i = view.interval;
+            const raw = i === "15m" || i === "30m" ? bucket(d.bars["5m"] || [], i === "15m" ? 900 : 1800) : d.bars[i] || [];
+            if (!alive) return;
+            setIntra({ key, bars: toBars(raw), source: `${d.source}, stan na ${plTime(d.updated)}; zakres: ${i === "1m" ? "ostatnia sesja" : i === "1h" ? "miesiąc" : "5 sesji"}` });
+            setErr(raw.length < 2 ? "Brak zweryfikowanych danych dla tego interwału." : "");
+          })
+          .catch(() => { if (alive) setErr("Brak zweryfikowanych danych: agent nie zapisał jeszcze świec śróddziennych dla tego instrumentu."); });
+      });
     load();
     const id = setInterval(load, 60 * 1000);
     return () => { alive = false; clearInterval(id); };
