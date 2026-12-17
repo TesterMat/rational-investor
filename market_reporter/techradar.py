@@ -24,6 +24,7 @@ from . import config, world
 
 log = logging.getLogger(__name__)
 SCHEMA = 1
+EXPORT_REVISION = 2
 CONFIG = Path(__file__).parent / "techradar_sources.json"
 REFRESH = timedelta(minutes=25)
 KEEP_DAYS = 90
@@ -49,7 +50,8 @@ CLAIMS = re.compile(
     r"\bshares? (?:are|is|look|looks) (?:cheap|expensive|undervalued|overvalued)\b|niedowartościowan|przewartościowan", re.I)
 TECH_TERMS = re.compile(
     r"\b(artificial intelligence|generative ai|\bAI\b|semiconductors?|chips?|GPUs?|data cent(?:er|re)s?|cloud computing|"
-    r"\bcloud\b|software|cybersecurity|quantum computing|robotics|memory chips?|DRAM|NAND|HBM|foundry|large language models?)\b", re.I)
+    r"\bcloud\b|software|cybersecurity|quantum computing|robotics|memory chips?|DRAM|NAND|HBM|foundry|large language models?|"
+    r"Google Play|Android|Gemini|iPhone|MacBook|App Store|Alexa|AWS|Amazon Web Services|Threads|WhatsApp|Instagram|Ray-Ban|Quest)\b", re.I)
 ANNOUNCE = re.compile(
     r"\b(?:to|will)\s+(?:report|announce|release|host|hold|webcast|present|discuss|publish)\b.*?\bon\s+(?:\w+day,?\s+)?"
     r"(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|"
@@ -61,15 +63,22 @@ MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", 
 
 
 def load_config(path: Path = CONFIG) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    cfg["confirmed"] = json.loads(path.with_name("tech_publications.json").read_text(encoding="utf-8"))
+    cfg["relationships"] = json.loads(path.with_name("tech_relationships.json").read_text(encoding="utf-8"))["relationships"]
+    return cfg
 
 
 def catalog() -> dict[str, dict]:
     """Spółki technologiczne z katalogu „Świat” i listy obserwowanych (bez funduszy i indeksów)."""
-    out = {c["ticker"]: {"name": c["name"], "sector": c.get("sector", "")} for c in world.universe() if not c.get("type")
-           and c.get("sector") not in ("ETF", "Indeks")}
+    observed = {c["ticker"] for c in config.WATCHLIST}
+    out = {c["ticker"]: {"name": c["name"], "sector": c.get("sector", ""), "country": c.get("country", ""),
+                        "region": c.get("region", ""), "observed": c["ticker"] in observed}
+           for c in world.universe() if not c.get("type") and c.get("sector") not in ("ETF", "Indeks")}
     for c in config.WATCHLIST:
-        out.setdefault(c["ticker"], {"name": c["name"], "sector": ""})
+        out.setdefault(c["ticker"], {"name": c["name"], "sector": "Inne technologie", "country": "", "region": "", "observed": True})
+    out["prywatna:OpenAI"] = {"name": "OpenAI", "sector": "AI i platformy", "country": "USA",
+                             "region": "Ameryka Północna", "observed": False}
     return out
 
 
@@ -136,20 +145,17 @@ def local_to_iso(day: str, hhmm: str, tz: str) -> str:
 
 def fetch_feed(url: str) -> list[dict]:
     import feedparser
+    from urllib.request import Request, urlopen
 
-    feed = feedparser.parse(url, request_headers=UA)
-    status = getattr(feed, "status", 200)
-    if status >= 400:
-        raise RuntimeError(f"HTTP {status}")
-    if feed.bozo and not feed.entries:
-        raise RuntimeError(str(feed.get("bozo_exception", "brak wpisów"))[:120])
+    with urlopen(Request(url, headers=UA), timeout=8) as response:
+        payload = response.read(2_000_000)
+    feed = feedparser.parse(payload)
+    if not feed.version or (feed.bozo and not feed.entries):
+        raise RuntimeError("Wydawca nie zwrócił poprawnego kanału RSS")
     out = []
     for e in feed.entries[:40]:
-        when = None
-        for k in ("published_parsed", "updated_parsed"):
-            if e.get(k):
-                when = datetime(*e[k][:6], tzinfo=timezone.utc)
-                break
+        stamp = e.get("published_parsed")
+        when = datetime(*stamp[:6], tzinfo=timezone.utc) if stamp else None
         out.append({"title": to_text(e.get("title", "")), "link": e.get("link", ""), "summary": e.get("summary", "") or "",
                     "published": when, "guid": e.get("id", "")})
     return out
@@ -166,9 +172,11 @@ def from_feed(src: dict, entries: list[dict], cat: dict[str, dict], now: datetim
     for e in entries:
         url = canonical(e.get("link", ""))
         title = e.get("title", "")
-        if not url or not title:
+        if urllib.parse.urlsplit(url).scheme != "https" or not title:
             continue
         text = f"{title}. {to_text(e.get('summary', ''))}"
+        if src.get("require_topic") and not TECH_TERMS.search(text):
+            continue
         entities = [{"id": t, "name": cat[t]["name"], "basis": "wydawca"} for t in src.get("entities", []) if t in cat]
         if src.get("private"):
             entities.append({"id": f"prywatna:{src['private']}", "name": src["private"], "basis": "wydawca"})
@@ -261,7 +269,7 @@ def upsert(records: dict[str, dict], new: dict, now: datetime) -> None:
         records[new["id"]] = new
         return
     changes = [{"at": now.isoformat(), "field": f, "was": old.get(f)} for f in ("title", "scheduledAt", "publishedAt")
-               if new.get(f) and old.get(f) and new[f] != old[f]]
+               if new.get(f) and new[f] != old.get(f)]
     old["sourceRefs"][0]["checkedAt"] = now.isoformat()
     for r in new["sourceRefs"]:
         if r["url"] not in {x["url"] for x in old["sourceRefs"]}:
@@ -287,6 +295,34 @@ def cancel(records: dict[str, dict], record_id: str, ref: dict, now: datetime) -
     r["sourceRefs"].append(ref)
 
 
+def confirmed_records(data: list[dict], cat: dict[str, dict], now: datetime) -> list[dict]:
+    """Jawnie potwierdzone publikacje i terminy z oryginalnymi komunikatami."""
+    kinds = {"news": "komunikat", "bank": "research", "industry": "raport_branzowy", "event": "termin"}
+    rows = []
+    for item in data:
+        url = canonical(item["url"])
+        if urllib.parse.urlsplit(url).scheme != "https":
+            continue
+        key_doc, key_term = "doc:" + key(url), "termin:" + key(url)
+        ids = [item.get("company"), *item.get("also", [])]
+        entities = [{"id": t, "name": cat[t]["name"], "basis": "w komunikacie wydawcy"} for t in ids if t in cat]
+        sectors = {item.get("sector"), *(cat[e["id"]]["sector"] for e in entities)}
+        topics = [{"name": t, "basis": "w komunikacie wydawcy"} for t in sorted(t for t in sectors if t)]
+        source = _ref(item["source"], item["title"], url, "oryginał", "Publiczny", now)
+        published, scheduled = item.get("published_at"), item.get("scheduled_at")
+        common = {"entities": entities, "topics": topics, "period": None, "sourceRefs": [source],
+                  "primaryId": None, "updatedAt": now.isoformat(), "history": []}
+        if scheduled:
+            rows.append({**common, "id": key_term, "kind": "termin", "title": item["title"],
+                         "summary": item.get("detail", ""), "publishedAt": None, "scheduledAt": scheduled,
+                         "relatedIds": [key_doc] if published else [], "status": "ogłoszony"})
+        if published:
+            rows.append({**common, "id": key_doc, "kind": "komunikat" if scheduled else kinds[item["kind"]],
+                         "title": item["title"], "summary": item.get("detail", ""), "publishedAt": published,
+                         "scheduledAt": None, "relatedIds": [key_term] if scheduled else [], "status": "opublikowana"})
+    return rows
+
+
 def update(now: datetime, state: dict, out_path: Path, fetcher=fetch_feed, cfg: dict | None = None, force: bool = False) -> int:
     """Odświeża rejestr i zapisuje data/tech-radar.json. Zwraca liczbę rekordów w eksporcie."""
     tr = state.setdefault("techradar", {})
@@ -295,7 +331,8 @@ def update(now: datetime, state: dict, out_path: Path, fetcher=fetch_feed, cfg: 
     tr.setdefault("since", now.isoformat())
     last = tr.get("updated")
     worked = any(x.get("okAt") for i, x in tr["sources"].items() if i != "sec")  # po całkowitej porażce próbuj od razu
-    if not force and worked and last and now - datetime.fromisoformat(last) < REFRESH and out_path.exists():
+    if (not force and worked and last and tr.get("revision") == EXPORT_REVISION
+            and now - datetime.fromisoformat(last) < REFRESH and out_path.exists()):
         return 0
     cfg = cfg or load_config()
     cat = catalog()
@@ -322,11 +359,14 @@ def update(now: datetime, state: dict, out_path: Path, fetcher=fetch_feed, cfg: 
         sec.update(okAt=now.isoformat(), count=len(got), error=None, errorAt=None)
     else:
         sec["error"], sec["errorAt"] = sec_status or "nie sprawdzono", now.isoformat()
+    for row in confirmed_records(cfg.get("confirmed", []), cat, now):
+        upsert(tr["records"], row, now)
     link_packages(tr["records"])
     cut = (now - timedelta(days=KEEP_DAYS)).isoformat()[:10]
     tr["records"] = {i: r for i, r in tr["records"].items()
                      if (r.get("scheduledAt") or r.get("publishedAt") or r["updatedAt"])[:10] >= cut}
     tr["updated"] = now.isoformat()
+    tr["revision"] = EXPORT_REVISION
     return export(tr, cfg, out_path, now)
 
 
@@ -353,6 +393,8 @@ def export(tr: dict, cfg: dict, path: Path, now: datetime) -> int:
                          "frequency": r.get("frequency", "nieustalona"), "frequencyBasis": r.get("frequencyBasis", "nieustalona"),
                          "access": r.get("access", "Dostęp nieustalony")} for r in cfg.get("registry", [])],
            "records": records}
+    doc["companies"] = catalog()
+    doc["relationships"] = cfg.get("relationships", [])
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")

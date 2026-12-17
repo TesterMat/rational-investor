@@ -1,0 +1,67 @@
+{
+  "relationships": [
+    {
+      "id": "micron-apple-memory-2026",
+      "from": "MU",
+      "to": "AAPL",
+      "label": "Micron i Apple: pamięć do modemów 5G",
+      "type": "Dostawy i zakupy",
+      "status": "Ogłoszone umowy",
+      "detail": "Spółki ogłosiły porozumienia obejmujące rozwój pamięci do modemów Apple i zakupy pamięci z fabryki Micron w Wirginii.",
+      "date": "2026-12-16",
+      "source": "Micron Investor Relations",
+      "url": "https://investors.micron.com/news/press-release/2026/Micron-and-Apple-Expand-Partnership-with-American-made-Memory/"
+    },
+    {
+      "id": "anthropic-aws-compute-2026",
+      "from": "AMZN",
+      "to": "ANT",
+      "label": "AWS dostarcza moc obliczeniową",
+      "type": "Dostawy i zakupy",
+      "status": "Podpisana umowa",
+      "detail": "Anthropic poinformował o podpisaniu umowy z Amazonem na dodatkową moc do trenowania i uruchamiania Claude’a.",
+      "date": "2026-04-20",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/news/anthropic-amazon-compute"
+    },
+    {
+      "id": "anthropic-google-broadcom-tpu-2026",
+      "from": "GOOGL",
+      "to": "ANT",
+      "also": [
+        "AVGO"
+      ],
+      "label": "Google i Broadcom, moc TPU dla Anthropic",
+      "type": "Dostawy i zakupy",
+      "status": "Podpisana umowa",
+      "detail": "Anthropic poinformował o podpisaniu wspólnej umowy z Google i Broadcom dotyczącej mocy obliczeniowej TPU nowej generacji.",
+      "date": "2026-04-06",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/news/google-broadcom-partnership-compute"
+    },
+    {
+      "id": "microsoft-openai-2026",
+      "from": "MSFT",
+      "to": "prywatna:OpenAI",
+      "label": "Azure pozostaje głównym partnerem chmurowym OpenAI",
+      "type": "Partnerstwo",
+      "status": "Ogłoszona zmiana umowy",
+      "detail": "Microsoft ogłosił zmianę umowy. Zgodnie z komunikatem zachował rolę głównego partnera chmurowego, a licencja Microsoftu na technologię OpenAI stała się niewyłączna.",
+      "date": "2026-04-27",
+      "source": "Microsoft",
+      "url": "https://blogs.microsoft.com/blog/2026/04/27/the-next-phase-of-the-microsoft-openai-partnership/"
+    },
+    {
+      "id": "micron-nvidia-h200-2024",
+      "from": "MU",
+      "to": "NVDA",
+      "label": "Pamięć Micron HBM3E w NVIDIA H200",
+      "type": "Komponenty",
+      "status": "Ogłoszona integracja produktu",
+      "detail": "Micron poinformował o rozpoczęciu produkcji seryjnej i wskazał H200 jako układ wykorzystujący tę pamięć.",
+      "date": "2024-02-26",
+      "source": "Micron Investor Relations",
+      "url": "https://investors.micron.com/news/press-release/2024/Micron-Commences-Volume-Production-of-Industry-Leading-HBM3E-Solution-to-Accelerate-the-Growth-of-AI-02-26-2024/default.aspx"
+    }
+  ]
+}
