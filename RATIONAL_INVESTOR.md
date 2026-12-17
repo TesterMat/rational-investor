@@ -117,7 +117,7 @@ Ceny hostingu i API trzeba sprawdzić w dniu wdrożenia – nie podajemy ich z p
 - Nagłówki z agregatorów są oznaczone jako niezweryfikowane.
 - Harmonogram GitHub Actions może się spóźniać o kilka–kilkanaście minut.
 - Repozytorium i strona na GitHub Pages są **publiczne**. Dane rynkowe i odprawy może zobaczyć każdy,
-  kto zna adres. Ustawienia kalkulatora i wyceny zostają tylko na Twoim urządzeniu.
+  kto zna adres. Ustawienia wyceny zostają tylko na Twoim urządzeniu.
 
 ## RADAR wypowiedzi (punkt 16)
 
@@ -286,3 +286,6 @@ Zasada: aplikacja nie szuka powodu do inwestowania, tylko sprawdza, czy jest wys
 | 133 Dziennik | tak | Każdy pozytywny sygnał z danymi wejściowymi, wersją modelu i późniejszym wynikiem; dni bez działania też. |
 | 134 Ocena modelu | częściowo | Trafność na żywo wobec częstości z historii, wynik po kosztach, wstrzymanie po 10 zamkniętych sygnałach ze średnią ujemną. Test historyczny jest kroczący, ale progi reguł nie były strojone ani walidowane na prawdziwych danych. |
 | 135 Alerty | tak | Okazja warunkowa, cel osiągnięty, teza podważona, utrata przewagi, dzienny komunikat (także „zachowaj kapitał”). Zmiana samego ryzyka bez zmiany statusu nie wysyła alertu. |
+
+
+> Ekran „Kalkulatory” (transakcja, transze, kontrakt, podaż i popyt, ponad rynek, wzrost realny, odrobienie straty) został usunięty na życzenie użytkownika; wiersze tabel powyżej, które się do niego odwołują, opisują stan sprzed usunięcia.

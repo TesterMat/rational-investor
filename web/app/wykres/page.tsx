@@ -465,7 +465,7 @@ function MyPosition({ ticker, price, cur }: { ticker: string; price: number | nu
         <div><div className="text-xs text-neutral-500">Wartość teraz</div>{price != null ? `${num(price * pos.qty)} ${cur}` : "—"}</div>
         <div><div className="text-xs text-neutral-500">Wynik przed kosztami</div><span className={tone(result)}>{result != null ? `${num(result)} (${pct((price! / pos.avg - 1) * 100, 1)})` : "—"}</span></div>
       </div>
-      <Src>Wynik bez prowizji, kosztu wymiany walut i podatku – dokładny próg rentowności policzysz w <Link className="text-sky-400" href="/kalkulator/">Kalkulatorze</Link>. Dane pozycji są zapisane tylko w tej przeglądarce.</Src>
+      <Src>Wynik bez prowizji, kosztu wymiany walut i podatku. Dane pozycji są zapisane tylko w tej przeglądarce.</Src>
     </Card>
   );
 }

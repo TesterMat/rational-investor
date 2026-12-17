@@ -118,7 +118,7 @@ function Statements({ r }: { r: Radar }) {
         <Card title={`Zebrane materiały bez oceny (${r.raw!.length})`}>
           <p className="mb-2 text-xs text-neutral-400">{r.ai === false ? "Agent działa bez modelu AI, więc nie ocenia treści." : "Te pozycje czekają na analizę (limit kosztów)."} To surowe nagłówki ze źródeł – bez sprawdzenia cytatów i bez oceny wpływu na wartość.</p>
           <ul className="divide-y divide-neutral-800 text-sm">
-            {r.raw!.filter((x) => tick === "Wszystkie" || x.companies.includes(tick)).slice(0, 60).map((x) => (
+            {r.raw!.filter((x) => tick === "Wszystkie" || x.companies.includes(tick)).sort((a, b) => b.published.localeCompare(a.published)).slice(0, 60).map((x) => (
               <li key={x.id} className="py-2">
                 <a className="underline" href={x.url} target="_blank" rel="noreferrer">{x.title}</a>
                 <div className="text-xs text-neutral-500">{plTime(x.published)} · {x.source} · {x.official ? "źródło oficjalne" : "niezweryfikowane"}{x.people.length ? ` · ${x.people.join(", ")}` : ""}{x.companies.length ? ` · ${x.companies.join(", ")}` : ""}</div>
