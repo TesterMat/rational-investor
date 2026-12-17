@@ -15,7 +15,7 @@ HERE = Path(__file__).parent
 PEOPLE = json.loads((HERE / "people.json").read_text(encoding="utf-8"))
 REFRESH = {"insiders": timedelta(hours=6), "facts": timedelta(hours=24), "relations": timedelta(days=30),
            "credibility": timedelta(hours=24)}
-MAX_STATEMENTS, MAX_CLAIMS = 200, 600
+MAX_STATEMENTS, MAX_CLAIMS, MAX_RAW = 200, 600, 150
 
 
 def _stale(rs: dict, name: str, now: datetime, key: str = "") -> bool:
@@ -154,6 +154,10 @@ def run(now: datetime, rs: dict, deliver, companies: list, calendar: list, quote
         seen[it.id] = now.isoformat()
         if analyzed >= per_run or budget["used"] >= per_day or not llm.available():
             rs.setdefault("pending_titles", []).append(it.title)
+            # zebrane, ale nieocenione: pokazujemy jako surowy materiał ze źródłem, bez interpretacji
+            rs.setdefault("raw", []).insert(0, {
+                "id": it.id, "published": it.published, "title": it.title, "url": it.url, "source": it.source,
+                "source_type": it.source_type, "official": it.official, "people": it.people, "companies": it.companies})
             continue
         a = analyze.analyze(it, context_for(it, rs, people, quotes))
         analyzed += 1
@@ -188,6 +192,8 @@ def run(now: datetime, rs: dict, deliver, companies: list, calendar: list, quote
     rs["statements"] = rs.get("statements", [])[:MAX_STATEMENTS]
     rs["claims"] = rs.get("claims", [])[-MAX_CLAIMS:]
     rs["pending_titles"] = rs.get("pending_titles", [])[-50:]
+    done = {x["id"] for x in rs.get("statements", [])}
+    rs["raw"] = [x for x in rs.get("raw", []) if x["id"] not in done][:MAX_RAW]
     rs["seen"] = {k: v for k, v in seen.items() if v >= (now - timedelta(days=4)).isoformat()}
     status["RADAR: limit analiz"] = f"{budget['used']}/{per_day} dziś" + ("" if llm.available() else " - brak klucza ANTHROPIC_API_KEY")
 
@@ -252,7 +258,8 @@ def export(rs: dict, path: Path, now: datetime) -> None:
     for p in people:
         summ = credibility.person_summary(p["name"], rs.get("claims", []), rs.get("statements", []), trades)
         n_stmt = sum(1 for s in rs.get("statements", []) if s["analiza"]["kto"] == p["name"] or p["name"] in s["people"])
-        profiles.append({**p, "wypowiedzi": n_stmt, **summ})
+        n_raw = sum(1 for x in rs.get("raw", []) if p["name"] in x["people"])
+        profiles.append({**p, "wypowiedzi": n_stmt, "wzmianki": n_raw, **summ})
     data = {
         "generated_at": now.isoformat(),
         "sources": rs.get("source_status", {}),
@@ -266,6 +273,8 @@ def export(rs: dict, path: Path, now: datetime) -> None:
         "events": rs.get("events", []),
         "post_analyses": rs.get("post_analyses", {}),
         "pending_titles": rs.get("pending_titles", []),
+        "raw": rs.get("raw", []),
+        "ai": llm.available(),
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, default=str), encoding="utf-8")

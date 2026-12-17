@@ -29,7 +29,7 @@ export type Statement = {
 };
 export type Person = {
   name: string; role: string; org: string; type: string; companies: string[]; zweryfikowano: string | null; zrodlo?: string;
-  wypowiedzi: number; deklaracje: number; statusy: Record<string, number>; sygnaly: string[];
+  wypowiedzi: number; wzmianki?: number; deklaracje: number; statusy: Record<string, number>; sygnaly: string[];
   transakcje: { data: string; opis: string; akcje: number | null; cena: number | null; plan_10b5_1: boolean; url: string }[];
 };
 export type Claim = {
@@ -41,6 +41,7 @@ export type RadarEvent = {
   id: string; title: string; date: string; type: string; source: string; url: string; confirmed: boolean; note?: string;
   companies: string[]; remind_minutes: number; origin: string;
 };
+export type RawItem = { id: string; published: string; title: string; url: string; source: string; source_type: string; official: boolean; people: string[]; companies: string[] };
 export type Radar = {
   generated_at: string; sources: Record<string, string>; statements: Statement[]; people: Person[];
   roles: { role: string; type: string }[]; claims: Claim[];
@@ -51,6 +52,7 @@ export type Radar = {
   post_analyses: Record<string, { time: string; event: string; co_sie_wydarzylo: string; kluczowe_liczby: string[];
     zgodnosc_z_wczesniejszymi_deklaracjami: string; dlaczego_wazne: string; wartosc_czy_nastroje: string; do_potwierdzenia: string[] }>;
   pending_titles: string[];
+  raw?: RawItem[]; ai?: boolean;
 };
 
 export const useRadar = () => useJson<Radar>("radar.json");

@@ -105,7 +105,7 @@ function StatementCard({ s }: { s: Statement }) {
 function Statements({ r }: { r: Radar }) {
   const [onlyImportant, setOnly] = useState(true);
   const [tick, setTick] = useState("Wszystkie");
-  const tickers = useMemo(() => Array.from(new Set(r.statements.flatMap((s) => s.analiza.spolki))), [r]);
+  const tickers = useMemo(() => Array.from(new Set([...r.statements.flatMap((s) => s.analiza.spolki), ...(r.raw || []).flatMap((x) => x.companies)])), [r]);
   const list = r.statements.filter((s) => (!onlyImportant || s.analiza.istotna) && (tick === "Wszystkie" || s.analiza.spolki.includes(tick)));
   return (
     <>
@@ -113,8 +113,20 @@ function Statements({ r }: { r: Radar }) {
         {["Wszystkie", ...tickers].map((t) => <button key={t} onClick={() => setTick(t)} className={`rounded-full px-3 py-1 text-sm ${tick === t ? "bg-sky-600" : "bg-neutral-800"}`}>{t}</button>)}
         <label className="ml-auto flex items-center gap-1 text-xs text-neutral-400"><input type="checkbox" className="w-auto" checked={onlyImportant} onChange={(e) => setOnly(e.target.checked)} />tylko istotne</label>
       </div>
-      {list.length ? list.map((s) => <StatementCard key={s.id} s={s} />) : <Card><NoData what="brak wypowiedzi spełniających kryteria" /></Card>}
-      {r.pending_titles.length > 0 && <p className="text-xs text-neutral-500">{r.pending_titles.length} kandydatów czeka na analizę (dzienny limit kosztów).</p>}
+      {list.length ? list.map((s) => <StatementCard key={s.id} s={s} />) : <Card><NoData what={r.ai === false ? "brak ocenionych wypowiedzi – ocena treści wymaga modelu AI, który jest wyłączony" : "brak wypowiedzi spełniających kryteria"} /></Card>}
+      {(r.raw?.length ?? 0) > 0 && (
+        <Card title={`Zebrane materiały bez oceny (${r.raw!.length})`}>
+          <p className="mb-2 text-xs text-neutral-400">{r.ai === false ? "Agent działa bez modelu AI, więc nie ocenia treści." : "Te pozycje czekają na analizę (limit kosztów)."} To surowe nagłówki ze źródeł – bez sprawdzenia cytatów i bez oceny wpływu na wartość.</p>
+          <ul className="divide-y divide-neutral-800 text-sm">
+            {r.raw!.filter((x) => tick === "Wszystkie" || x.companies.includes(tick)).slice(0, 60).map((x) => (
+              <li key={x.id} className="py-2">
+                <a className="underline" href={x.url} target="_blank" rel="noreferrer">{x.title}</a>
+                <div className="text-xs text-neutral-500">{plTime(x.published)} · {x.source} · {x.official ? "źródło oficjalne" : "niezweryfikowane"}{x.people.length ? ` · ${x.people.join(", ")}` : ""}{x.companies.length ? ` · ${x.companies.join(", ")}` : ""}</div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </>
   );
 }
@@ -128,7 +140,7 @@ function People({ r }: { r: Radar }) {
           <ul className="divide-y divide-neutral-800">
             {r.people.filter((p) => p.type === g).map((p) => (
               <li key={p.name} className="py-2 text-sm">
-                <div className="flex justify-between gap-2"><b>{p.name}</b><span className="text-xs text-neutral-400">{p.wypowiedzi} wypowiedzi · {p.deklaracje} deklaracji</span></div>
+                <div className="flex justify-between gap-2"><b>{p.name}</b><span className="text-xs text-neutral-400">{p.wypowiedzi} ocenionych · {p.wzmianki ?? 0} wzmianek w zebranych materiałach · {p.deklaracje} deklaracji</span></div>
                 <div className="text-xs text-neutral-400">{p.role} · {p.org} · {p.zrodlo === "SEC Form 4" ? `stanowisko z SEC Form 4 (${p.zweryfikowano})` : p.zweryfikowano ? `zweryfikowano ${p.zweryfikowano}` : "stanowisko z listy startowej – niezweryfikowane automatycznie"}</div>
                 {Object.keys(p.statusy).length > 0 && <div className="mt-1 flex flex-wrap gap-1">{Object.entries(p.statusy).map(([k, v]) => <Badge key={k} kind={k === "spełniona" ? "ok" : k === "niespełniona" ? "bad" : "neutral"}>{k}: {v}</Badge>)}</div>}
                 {p.sygnaly.map((x, i) => <p key={i} className="mt-1 text-xs text-red-300">⚠️ {x}</p>)}

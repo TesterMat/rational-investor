@@ -44,9 +44,11 @@ jobs:
       - name: Przywróć stan agenta
         uses: actions/cache/restore@v4
         with:
-          path: state
-          key: agent-state-${{ github.run_id }}
-          restore-keys: agent-state-
+          path: |
+            state
+            site_data
+          key: agent-data-${{ github.run_id }}
+          restore-keys: agent-data-
 
       - name: Cykl agenta (skan, odprawa, eksport danych)
         env:
@@ -84,8 +86,10 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: state
-          key: agent-state-${{ github.run_id }}
+          path: |
+            state
+            site_data
+          key: agent-data-${{ github.run_id }}
 
       - uses: actions/setup-node@v4
         with:
