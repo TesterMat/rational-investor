@@ -44,6 +44,7 @@ export default function Today() {
                   <div><div className="text-neutral-500">Cena vs wartość</div><span className={v.deviation == null ? "" : v.deviation > 0 ? "text-red-400" : "text-emerald-400"}>{deviationText(v.deviation)}</span></div>
                 </div>
                 <p className="mt-1 text-sm">{v.headline}</p>
+                <p className="text-xs text-neutral-500">Zebrane z 48 h: {v.documents.length} dok. SEC · {v.headlines.length} nagłówków · {v.value_evidence.length + v.mood_evidence.length} ocenionych informacji</p>
                 <Details summary="Dlaczego tak uważamy?">
                   <p>{v.explanation}</p>
                   <EvidenceList v={v} />

@@ -7,12 +7,17 @@ export type Evidence = { time: string; text: string; kind: string; url?: string;
 export type Verdict = {
   ticker: string; price: number | null; change: number | null;
   value: number | null; valueSource: string; deviation: number | null;
-  verdict: "wartosc" | "emocje" | "oba" | "spokoj" | "brak";
+  verdict: "wartosc" | "emocje" | "oba" | "spokoj" | "brak" | "dokumenty" | "nieustalone";
   headline: string; explanation: string; value_evidence: Evidence[]; mood_evidence: Evidence[];
+  /** Fakty zebrane bez oceny AI: dokumenty złożone w SEC i nagłówki, w których pada nazwa spółki. */
+  documents: Evidence[]; headlines: Evidence[];
 };
 
 const MOVE = 2; // % dziennie, od którego ruch uznajemy za istotny
 const HOURS = 48;
+const DOC_DAYS = 4; // dokumenty SEC mają tylko datę; 4 dni obejmują weekend
+
+const escape = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Wartość z Twojego modelu (Wycena, zapis lokalny) albo – zastępczo – z modelu agenta. */
 export function userValue(ticker: string): number | null {
@@ -47,6 +52,19 @@ export function verdictFor(ticker: string, data: Data | null, radar: Radar | nul
   }
   const value_evidence = ev.filter((x) => x.v === "wartość firmy" || x.v === "oba").map((x) => x.e);
   const mood_evidence = ev.filter((x) => x.v === "nastroje rynku" || x.v === "niejasne").map((x) => x.e);
+  const company = data?.companies?.find((c) => c.ticker === ticker);
+  const docSince = new Date(now - DOC_DAYS * 86400e3).toISOString().slice(0, 10);
+  const documents: Evidence[] = (company?.identity?.filings || []).filter((d) => d.date >= docSince)
+    .map((d) => ({ time: d.date, text: `${d.form} – ${d.opis}`, kind: "dokument", url: d.url, source: "SEC EDGAR" }));
+  const names = [ticker, company?.name, q?.name].filter((x): x is string => !!x && x.length >= 3);
+  const mention = names.length ? new RegExp(`(^|[^A-Za-z0-9])(${names.map(escape).join("|")})([^A-Za-z0-9]|$)`, "i") : null;
+  const seen = new Set<string>();
+  const headlines: Evidence[] = (data?.news || [])
+    .filter((n) => mention?.test(n.title) && Date.parse(n.published) >= since && !seen.has(n.title) && !!seen.add(n.title))
+    .sort((a, b) => b.published.localeCompare(a.published))
+    .map((n) => ({ time: n.published, text: n.title, kind: n.verification, url: n.link, source: n.source }));
+  const aiOn = data?.meta?.ai !== false;
+  const found = `${documents.length ? `dokumenty w SEC: ${documents.length}` : "brak nowych dokumentów w SEC"}, ${headlines.length ? `nagłówki o spółce: ${headlines.length}` : "brak nagłówków o spółce"}`;
   const moved = change != null && Math.abs(change) >= MOVE;
   const dir = change != null && change > 0 ? "wzrósł" : "spadł";
 
@@ -61,6 +79,14 @@ export function verdictFor(ticker: string, data: Data | null, radar: Radar | nul
   } else if (value_evidence.length) {
     verdict = "wartosc"; headline = "Nowe informacje o fundamentach, kurs jeszcze bez dużej reakcji";
     explanation = "Sprawdź, czy informacja zmienia Twoje założenia. Rynek mógł jej jeszcze nie wycenić albo uznać za mało ważną.";
+  } else if (documents.length) {
+    verdict = "dokumenty";
+    headline = moved ? `Kurs ${dir} o ${Math.abs(change!).toFixed(1)}% – spółka złożyła nowe dokumenty` : "Spółka złożyła nowe dokumenty, kurs bez dużej reakcji";
+    explanation = "To fakt: dokumenty poniżej trafiły do SEC w ostatnich dniach. Nie oceniamy tu ich treści – otwórz je i sprawdź, czy zmieniają przychody, marże lub ryzyko. Zbieżność w czasie z ruchem kursu nie dowodzi przyczyny.";
+  } else if (moved && !aiOn) {
+    verdict = "nieustalone";
+    headline = `Kurs ${dir} o ${Math.abs(change!).toFixed(1)}% – przyczyna nieustalona`;
+    explanation = `Zebrane fakty z 48 h: ${found}. Ocena treści wiadomości (wartość czy nastroje) jest wyłączona, bo agent działa bez modelu AI – dlatego nie twierdzimy, że to tylko emocje. Przeczytaj nagłówki poniżej i oceń sam.`;
   } else if (moved) {
     verdict = "emocje";
     headline = `Kurs ${dir} o ${Math.abs(change!).toFixed(1)}% – nie znaleziono nowych danych o fundamentach`;
@@ -69,13 +95,15 @@ export function verdictFor(ticker: string, data: Data | null, radar: Radar | nul
     verdict = "spokoj"; headline = "Bez istotnej zmiany";
     explanation = "Ani kurs, ani informacje o fundamentach nie zmieniły się istotnie.";
   }
-  return { ticker, price, change, value, valueSource, deviation, verdict, headline, explanation, value_evidence, mood_evidence };
+  return { ticker, price, change, value, valueSource, deviation, verdict, headline, explanation, value_evidence, mood_evidence, documents, headlines };
 }
 
 export const VERDICT_STYLE: Record<Verdict["verdict"], { label: string; cls: string }> = {
   wartosc: { label: "ZMIANA WARTOŚCI?", cls: "bg-sky-900 text-sky-200" },
   oba: { label: "WARTOŚĆ + EMOCJE", cls: "bg-violet-900 text-violet-200" },
   emocje: { label: "EMOCJE RYNKU", cls: "bg-amber-900 text-amber-200" },
+  dokumenty: { label: "NOWE DOKUMENTY", cls: "bg-sky-900 text-sky-200" },
+  nieustalone: { label: "PRZYCZYNA NIEUSTALONA", cls: "bg-neutral-800 text-neutral-300" },
   spokoj: { label: "SPOKÓJ", cls: "bg-neutral-800 text-neutral-300" },
   brak: { label: "BRAK DANYCH", cls: "bg-neutral-800 text-neutral-400" },
 };

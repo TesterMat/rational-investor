@@ -62,7 +62,7 @@ export type WorldRow = {
 export type PlanLevel = { ticker: string; cena: number; kwota_pln?: number | null; armed?: boolean };
 export type World = { updated: string; rows: WorldRow[]; missing: string[]; source: string };
 export type Data = {
-  meta: { generated_at: string; sources: Record<string, string>; zasada: string };
+  meta: { generated_at: string; sources: Record<string, string>; zasada: string; ai?: boolean };
   quotes: Record<string, Quote>; rates: Record<string, Rate>; news: News[]; calendar: CalEvent[];
   explainers: Record<string, Explainer>; companies: Company[]; briefings: Briefing[]; alerts: Alert[];
   last_signal: Signal | null; world?: World | null; plan?: PlanLevel[];

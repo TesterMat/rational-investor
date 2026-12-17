@@ -132,7 +132,7 @@ def export(path: Path, now: datetime, quotes: dict, news_by_section: dict, state
     official = {"Federal Reserve Board - All Press Releases"}
     data = {
         "meta": {"generated_at": now.isoformat(), "timezone": "Europe/Warsaw",
-                 "sources": state.get("source_status", {}),
+                 "sources": state.get("source_status", {}), "ai": llm.available(),
                  "zasada": "Prawdziwość informacji jest ważniejsza niż atrakcyjność prognozy."},
         "quotes": quotes,
         "rates": state.get("rates", {}),

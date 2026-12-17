@@ -8,13 +8,15 @@ export function VerdictBadge({ v }: { v: Verdict["verdict"] }) {
 }
 
 export function EvidenceList({ v }: { v: Verdict }) {
-  if (!v.value_evidence.length && !v.mood_evidence.length) return null;
+  if (!v.value_evidence.length && !v.mood_evidence.length && !v.documents.length && !v.headlines.length) return null;
   const row = (e: Verdict["value_evidence"][number], i: number) => (
-    <li key={i}><span className="text-neutral-500">{plTime(e.time)}</span> {e.text}{" "}
+    <li key={i}><span className="text-neutral-500">{e.time.length > 10 ? plTime(e.time) : e.time.slice(8, 10) + "." + e.time.slice(5, 7)}</span> {e.text}{" "}
       {e.url ? <a className="text-neutral-500 underline" href={e.url} target="_blank" rel="noreferrer">{e.source}</a> : <span className="text-neutral-500">({e.source})</span>}</li>
   );
   return (
     <div className="mt-2 space-y-2 text-xs">
+      {v.documents.length > 0 && <div><div className="font-semibold text-sky-300">Dokumenty spółki (fakt, treść nieoceniona):</div><ul className="list-disc pl-4">{v.documents.slice(0, 5).map(row)}</ul></div>}
+      {v.headlines.length > 0 && <div><div className="font-semibold text-neutral-300">Nagłówki z nazwą spółki (nieocenione, mogą nie być przyczyną):</div><ul className="list-disc pl-4">{v.headlines.slice(0, 5).map(row)}</ul></div>}
       {v.value_evidence.length > 0 && <div><div className="font-semibold text-sky-300">Może zmieniać wartość:</div><ul className="list-disc pl-4">{v.value_evidence.slice(0, 4).map(row)}</ul></div>}
       {v.mood_evidence.length > 0 && <div><div className="font-semibold text-amber-300">Wpływa głównie na nastroje:</div><ul className="list-disc pl-4">{v.mood_evidence.slice(0, 4).map(row)}</ul></div>}
     </div>

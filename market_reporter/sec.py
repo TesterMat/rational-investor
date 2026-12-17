@@ -33,14 +33,14 @@ def get_json(url: str):
 
 
 def _get_json(url: str):
-    ua = os.environ.get("SEC_USER_AGENT", "RationalInvestor research (configure SEC_USER_AGENT)")
+    ua = os.environ.get("SEC_USER_AGENT") or "RationalInvestor research (configure SEC_USER_AGENT)"
     req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode())
 
 
 def get_text(url: str, limit: int = 2_000_000) -> str:
-    ua = os.environ.get("SEC_USER_AGENT", "RationalInvestor research (configure SEC_USER_AGENT)")
+    ua = os.environ.get("SEC_USER_AGENT") or "RationalInvestor research (configure SEC_USER_AGENT)"
     req = urllib.request.Request(url, headers={"User-Agent": ua})
     with urllib.request.urlopen(req, timeout=40) as resp:
         return resp.read(limit).decode("utf-8", "ignore")
