@@ -24,7 +24,7 @@ from . import config, world
 
 log = logging.getLogger(__name__)
 SCHEMA = 1
-EXPORT_REVISION = 2
+EXPORT_REVISION = 3
 CONFIG = Path(__file__).parent / "techradar_sources.json"
 REFRESH = timedelta(minutes=25)
 KEEP_DAYS = 90
@@ -338,6 +338,13 @@ def update(now: datetime, state: dict, out_path: Path, fetcher=fetch_feed, cfg: 
     cat = catalog()
     active = {f["id"] for f in cfg["feeds"]} | {"sec"}
     tr["sources"] = {i: x for i, x in tr["sources"].items() if i in active}  # źródło usunięte z konfiguracji znika ze stanu
+    general_publishers = {f["publisher"] for f in cfg["feeds"] if f.get("require_topic")}
+    tr["records"] = {
+        record_id: row for record_id, row in tr["records"].items()
+        if row["kind"] not in ("komunikat", "blog")
+        or not any(ref["publisher"] in general_publishers for ref in row["sourceRefs"])
+        or TECH_TERMS.search(f"{row['title']}. {row.get('summary', '')}")
+    }
     for src in cfg["feeds"]:
         st = tr["sources"].setdefault(src["id"], {"publisher": src["publisher"], "kind": src["kind"], "url": src["url"]})
         st.update(publisher=src["publisher"], kind=src["kind"], url=src["url"])
