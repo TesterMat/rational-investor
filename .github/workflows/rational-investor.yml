@@ -54,6 +54,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
           ALERT_MIN_CONFIDENCE: ${{ vars.ALERT_MIN_CONFIDENCE || '60' }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           RADAR_MAX_PER_DAY: ${{ vars.RADAR_MAX_PER_DAY || '60' }}

@@ -855,3 +855,15 @@ def test_intraday_export(tmp_path):
     assert doc["bars"]["1m"] == bars and "opóźnione" in doc["source"] and not (tmp_path / "intraday" / "XXX.json").exists()
     assert intraday.update(now + timedelta(minutes=5), state, tmp_path / "intraday", ["NVDA"], fake) == 0 and len(calls) == 1
     assert intraday.update(now + timedelta(minutes=11), state, tmp_path / "intraday", ["NVDA"], fake) == 1
+
+
+def test_alpha_vantage_ipo_calendar():
+    import pytest
+    from market_reporter import calendar_events as ce
+
+    text = "symbol,name,ipoDate,priceRangeLow,priceRangeHigh,currency,exchange\nABCD,Abcd Corp,2027-01-14,18,21,USD,NASDAQ\nX,,2027-01-15,0,0,USD,NYSE\nY,Y Inc,brak,0,0,USD,NYSE\n"
+    ev = ce.parse_av_ipos(text)
+    assert len(ev) == 1 and ev[0]["title"].endswith("Abcd Corp (ABCD)") and ev[0]["date"].startswith("2027-01-14")
+    assert "18-21 USD" in ev[0]["note"] and not ev[0]["confirmed"]
+    with pytest.raises(ValueError):
+        ce.parse_av_ipos('{"Information": "limit"}')

@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
 
@@ -212,13 +214,55 @@ def _ipos(now: datetime, get=None) -> list[dict]:
     return out
 
 
+AV_IPO_URL = "https://www.alphavantage.co/query?function=IPO_CALENDAR&apikey={key}"
+AV_DOCS = "https://www.alphavantage.co/documentation/"
+
+
+def parse_av_ipos(text: str) -> list[dict]:
+    """Kalendarz IPO z Alpha Vantage (CSV). Odpowiedź w JSON oznacza odmowę, np. wyczerpany limit dzienny."""
+    import csv
+    import io
+
+    if text.lstrip().startswith("{"):
+        raise ValueError("Alpha Vantage odmówił (limit zapytań lub błędny klucz)")
+    out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        name, sym, day = (r.get("name") or "").strip(), (r.get("symbol") or "").strip(), (r.get("ipoDate") or "").strip()
+        try:
+            datetime.strptime(day, "%Y-%m-%d")
+        except ValueError:
+            continue
+        if not name:
+            continue
+        lo, hi = (r.get("priceRangeLow") or "").strip(), (r.get("priceRangeHigh") or "").strip()
+        details = [f"giełda: {r['exchange']}" if r.get("exchange") else "",
+                   f"przedział ceny: {lo}-{hi} {r.get('currency') or ''}".strip() if lo not in ("", "0") and hi not in ("", "0") else ""]
+        out.append({"date": f"{day}T15:30:00+01:00", "title": f"Debiut giełdowy (IPO): {name}" + (f" ({sym})" if sym else ""),
+                    "type": "ipo", "source": "Alpha Vantage - IPO Calendar", "url": AV_DOCS, "confirmed": False,
+                    "note": "Termin oczekiwany - debiuty często są przesuwane lub odwoływane. "
+                            + "; ".join(x for x in details if x) + ". Kalendarz obejmuje wszystkie branże, nie tylko technologię."})
+    return out
+
+
+def _av_ipos(key: str) -> list[dict]:
+    req = urllib.request.Request(AV_IPO_URL.format(key=key), headers={"User-Agent": "RationalInvestor"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return parse_av_ipos(resp.read().decode("utf-8", "ignore"))
+    except urllib.error.URLError as exc:  # komunikat błędu nie może zawierać adresu z kluczem
+        raise RuntimeError(f"Alpha Vantage niedostępny: {getattr(exc, 'reason', exc)}") from None
+
+
 def fetch_calendar(now: datetime, tickers: list[str]) -> tuple[list[dict], dict]:
     events, status = [], {}
+    av_key = os.environ.get("ALPHAVANTAGE_API_KEY")
     for name, fn in (("Federal Reserve (FOMC)", lambda: _fomc(now)),
                      ("BLS (CPI, PPI, rynek pracy)", lambda: _ics_events("https://www.bls.gov/schedule/news_release/bls.ics", now)),
                      ("Wyniki spółek i banków (Yahoo)", lambda: _earnings(list(dict.fromkeys(tickers + schedule.BANKS)))),
                      ("Indeksy, 13F, raporty banków (reguły)", lambda: schedule.events(now)),
-                     ("Debiuty giełdowe - IPO (Nasdaq)", lambda: _ipos(now))):
+                     # darmowy klucz Alpha Vantage: 25 zapytań dziennie - tu jedno na odświeżenie kalendarza
+                     (("Debiuty giełdowe - IPO (Alpha Vantage)", lambda: _av_ipos(av_key)) if av_key else
+                      ("Debiuty giełdowe - IPO (Nasdaq)", lambda: _ipos(now)))):
         try:
             got = fn()
             events += got
