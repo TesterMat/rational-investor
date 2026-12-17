@@ -1,6 +1,12 @@
 name: Rational Investor (agent co 15 min + aplikacja)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "market_reporter/**"
+      - ".github/workflows/rational-investor.yml"
   schedule:
     # Co 15 min w dni robocze, 05-22 UTC (= ok. 06:00-24:00 czasu PL). Skrypt sam pilnuje:
     # skanera (alerty), odpraw o 08:00, 13:00, 15:15, 16:00, 22:15 czasu PL (dni sesyjne NYSE)
