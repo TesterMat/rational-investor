@@ -299,6 +299,8 @@ def update(now: datetime, state: dict, out_path: Path, fetcher=fetch_feed, cfg: 
         return 0
     cfg = cfg or load_config()
     cat = catalog()
+    active = {f["id"] for f in cfg["feeds"]} | {"sec"}
+    tr["sources"] = {i: x for i, x in tr["sources"].items() if i in active}  # źródło usunięte z konfiguracji znika ze stanu
     for src in cfg["feeds"]:
         st = tr["sources"].setdefault(src["id"], {"publisher": src["publisher"], "kind": src["kind"], "url": src["url"]})
         st.update(publisher=src["publisher"], kind=src["kind"], url=src["url"])

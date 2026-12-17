@@ -289,3 +289,16 @@ Zasada: aplikacja nie szuka powodu do inwestowania, tylko sprawdza, czy jest wys
 
 
 > Ekran „Kalkulatory” (transakcja, transze, kontrakt, podaż i popyt, ponad rynek, wzrost realny, odrobienie straty) został usunięty na życzenie użytkownika; wiersze tabel powyżej, które się do niego odwołują, opisują stan sprzed usunięcia.
+
+## Co opublikowano (ekran startowy)
+
+Ekran startowy pokazuje wyłącznie fakty o publikacjach w technologiach: co opublikowano, kto i kiedy, gdzie jest oryginał.
+Bez wycen, ocen, prognoz i rekomendacji. Dotychczasowy pulpit jest pod `/analizy/`.
+
+- Dane: `data/tech-radar.json` (moduł `market_reporter/techradar.py`, źródła w `techradar_sources.json`).
+- Do rejestru trafiają tylko materiały samego wydawcy (jego kanał RSS, dokument w SEC). Nagłówki z agregatorów zostają w Radarze.
+- Terminy powstają tylko z ogłoszenia wydawcy (data w tytule komunikatu); szacunki agregatorów i reguły zwyczajowe ich nie tworzą.
+- Streszczenie to opis z kanału wydawcy po odfiltrowaniu zdań z oceną, ceną docelową, prognozą kursu lub prawdopodobieństwem.
+- Podłączone kanały (potwierdzone odczytem 17.12.2026): Nvidia, AMD, Apple, Arm, Google, Microsoft, Amazon, Meta, OpenAI, Cloudflare.
+- Niepodłączone: Micron IR, Intel, SIA, podcasty i research banków, raporty branżowe (brak potwierdzonego kanału), SEC (wymaga `SEC_USER_AGENT`).
+- Nie zrobiono: komunikatów operatorów indeksów, czasu z godziną i strefą wydawcy dla terminów (jest tylko dzień), testów interfejsu.
