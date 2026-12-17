@@ -2,6 +2,7 @@
   "_opis": "Źródła widoku „Co opublikowano”. feeds: kanały wydawców czytane maszynowo (własne komunikaty wydawcy, nie agregatory). entities = stałe powiązanie z wydawcą; require_match = materiał wchodzi tylko, gdy w tytule lub opisie pada spółka z katalogu albo temat technologiczny. registry: wydawcy, których publikacje chcemy śledzić - częstotliwość i dostęp wpisujemy tylko wtedy, gdy są potwierdzone.",
   "_niepodlaczone": "Micron IR, Intel Newsroom, SIA oraz publiczne podcasty Morgan Stanley i Goldman Sachs: brak potwierdzonego adresu kanału czytanego maszynowo (próby z 17.12.2026: 404, błędny XML albo brak pozycji). Dodaj wpis w feeds dopiero po potwierdzeniu adresu u wydawcy.",
   "feeds": [
+    {"id": "bis-register", "publisher": "BIS · Federal Register", "url": "https://www.federalregister.gov/api/v1/documents.rss?conditions%5Bagencies%5D%5B%5D=industry-and-security-bureau", "kind": "dokument", "topics": ["Handel i regulacje"], "require_topic": true},
     {"id": "nvidia", "publisher": "Nvidia Newsroom", "url": "https://nvidianews.nvidia.com/releases.xml", "kind": "komunikat", "entities": ["NVDA"]},
     {"id": "amd", "publisher": "AMD Investor Relations", "url": "https://ir.amd.com/rss/news-releases.xml", "kind": "komunikat", "entities": ["AMD"]},
     {"id": "arm", "publisher": "Arm Newsroom", "url": "https://newsroom.arm.com/feed", "kind": "komunikat", "entities": ["ARM"]},

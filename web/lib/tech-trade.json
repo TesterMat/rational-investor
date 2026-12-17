@@ -1,0 +1,323 @@
+[
+  {
+    "id": "bis-quantum-chip-tools",
+    "kind": "rule",
+    "places": [
+      "US"
+    ],
+    "scope": "Globalny",
+    "topics": [
+      "equipment"
+    ],
+    "title": "USA rozszerzają kontrolę eksportu wybranych technologii produkcji chipów",
+    "date": "2026-12-15",
+    "effective": "2026-12-15",
+    "consultation": "2027-02-16",
+    "status": "Tymczasowa reguła końcowa",
+    "summary": "BIS wprowadził globalny wymóg licencyjny dla określonych technologii, w tym oprogramowania i technologii zasilania od spodniej strony układu (BSPD) oraz wybranych narzędzi związanych z projektowaniem układów kriogenicznych.",
+    "sources": [
+      {
+        "label": "Federal Register · 91 FR 82664",
+        "url": "https://www.govinfo.gov/app/details/FR-2026-12-15/2026-25447"
+      }
+    ]
+  },
+  {
+    "id": "bis-remote-compute",
+    "kind": "rule",
+    "places": [
+      "US",
+      "CN"
+    ],
+    "scope": "Zakres obejmuje grupę D:5 i Makau",
+    "topics": [
+      "compute"
+    ],
+    "title": "USA wprowadzają regułę dotyczącą zdalnego dostępu do zaawansowanej mocy obliczeniowej",
+    "date": "2026-11-19",
+    "effective": "2026-11-19",
+    "consultation": "2027-01-19",
+    "status": "Tymczasowa reguła końcowa",
+    "summary": "Reguła obejmuje pod określonymi warunkami dostawy zaawansowanych układów do centrów danych, które udostępniają znaczną moc obliczeniową podmiotom z grupy D:5, w tym z Chin, lub z Makau. Lokalizacja centrum danych w innym kraju sama w sobie nie rozstrzyga zakresu zastosowania.",
+    "sources": [
+      {
+        "label": "Federal Register · 91 FR 74970",
+        "url": "https://www.federalregister.gov/d/2026-23529"
+      },
+      {
+        "label": "BIS · odpowiedzi na pytania",
+        "url": "https://www.bis.gov/media/documents/faq-12.1.2026.pdf"
+      }
+    ]
+  },
+  {
+    "id": "bis-chips-china-macau",
+    "kind": "rule",
+    "places": [
+      "US",
+      "CN"
+    ],
+    "scope": "Chiny i Makau",
+    "topics": [
+      "compute"
+    ],
+    "title": "USA zmieniają zasady rozpatrywania wniosków o eksport części chipów AI",
+    "date": "2026-01-15",
+    "effective": "2026-01-15",
+    "status": "Opublikowana reguła końcowa",
+    "summary": "BIS przeszedł na indywidualne rozpatrywanie wniosków dotyczących określonych akceleratorów, w tym NVIDIA H200 i AMD MI325X, dla odbiorców w Chinach i Makau pod wskazanymi warunkami. Decyzja o licencji jest osobna dla każdego wniosku.",
+    "sources": [
+      {
+        "label": "Federal Register · tekst reguły",
+        "url": "https://www.federalregister.gov/d/2026-00789"
+      },
+      {
+        "label": "BIS · komunikat",
+        "url": "https://www.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china"
+      }
+    ]
+  },
+  {
+    "id": "us-china-kuala-lumpur",
+    "kind": "agreement",
+    "places": [
+      "US",
+      "CN"
+    ],
+    "topics": [
+      "materials",
+      "equipment"
+    ],
+    "title": "USA i Chiny ogłosiły ustalenia handlowe z Kuala Lumpur",
+    "date": "2025-11-01",
+    "status": "Ustalenia ogłoszone przez obie strony",
+    "summary": "Chińskie ministerstwo handlu odnotowało zapowiedź rocznego zawieszenia części kontroli ogłoszonych 9 października 2025 r. Biały Dom wskazał też zapowiedziane licencje ogólne dla wybranych minerałów oraz działania dotyczące dostaw układów Nexperii.",
+    "sources": [
+      {
+        "label": "MOFCOM · komunikat strony chińskiej",
+        "url": "https://english.mofcom.gov.cn/News/SpokesmansRemarks/art/2025/art_d3b018b922a4458989e43a46a04be6fe.html"
+      },
+      {
+        "label": "Biały Dom · komunikat strony USA",
+        "url": "https://www.whitehouse.gov/fact-sheets/2025/11/fact-sheet-president-donald-j-trump-strikes-deal-on-economic-and-trade-relations-with-china/"
+      }
+    ]
+  },
+  {
+    "id": "us-taiwan-reciprocal-trade",
+    "kind": "agreement",
+    "places": [
+      "US",
+      "TW"
+    ],
+    "topics": [
+      "equipment",
+      "compute"
+    ],
+    "title": "USA i Tajwan podpisały porozumienie o handlu wzajemnym",
+    "date": "2026-02-12",
+    "status": "Podpisane porozumienie",
+    "summary": "USTR potwierdził podpisanie porozumienia i wskazał odrębne memorandum z 15 stycznia 2026 r. dotyczące współpracy inwestycyjnej, m.in. w łańcuchu dostaw półprzewodników oraz w produkcji elektroniki do zastosowań AI.",
+    "sources": [
+      {
+        "label": "USTR · potwierdzenie podpisania",
+        "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/february/ambassador-greer-oversees-signing-us-taiwan-agreement-reciprocal-trade"
+      },
+      {
+        "label": "USTR · opis porozumienia i memorandum",
+        "url": "https://ustr.gov/about/policy-offices/press-office/fact-sheets/2026/february/fact-sheet-us-taiwan-agreement-reciprocal-trade"
+      }
+    ]
+  },
+  {
+    "id": "us-japan-minerals",
+    "kind": "agreement",
+    "places": [
+      "US",
+      "JP"
+    ],
+    "topics": [
+      "materials"
+    ],
+    "title": "USA i Japonia podpisały ramy współpracy w sprawie minerałów krytycznych",
+    "date": "2025-10-28",
+    "status": "Podpisane ramy współpracy",
+    "summary": "Dokument dotyczy wydobycia i przetwarzania minerałów krytycznych oraz metali ziem rzadkich. Przewiduje współpracę przy inwestycjach i dywersyfikacji dostaw. Tekst określa ramy jako niewiążące prawnie.",
+    "sources": [
+      {
+        "label": "Biały Dom · tekst podpisanego dokumentu",
+        "url": "https://www.whitehouse.gov/briefings-statements/2025/10/united-states-japan-framework-for-securing-the-supply-of-critical-minerals-and-rare-earths-through-mining-and-processing/"
+      }
+    ]
+  },
+  {
+    "id": "netherlands-equipment",
+    "kind": "rule",
+    "places": [
+      "NL"
+    ],
+    "scope": "Kierunki poza UE",
+    "topics": [
+      "equipment"
+    ],
+    "title": "Holandia rozszerzyła wymogi licencyjne dla sprzętu do produkcji chipów",
+    "date": "2025-01-15",
+    "effective": "2025-04-01",
+    "status": "Krajowy wymóg licencyjny",
+    "summary": "Holenderski rząd rozszerzył obowiązek uzyskania zezwolenia na eksport poza UE na wybrane urządzenia pomiarowe i kontrolne używane przy produkcji zaawansowanych półprzewodników.",
+    "sources": [
+      {
+        "label": "Rząd Holandii · ogłoszenie",
+        "url": "https://www.government.nl/latest/news/2025/01/15/klever-export-controls-on-advanced-semiconductor-manufacturing-equipment-to-be-tightened"
+      }
+    ]
+  },
+  {
+    "id": "oecd-chip-chain",
+    "kind": "report",
+    "places": [],
+    "scope": "Globalny",
+    "topics": [
+      "materials",
+      "equipment"
+    ],
+    "title": "OECD: mapa łańcucha wartości półprzewodników",
+    "date": "2025-06-24",
+    "status": "Raport branżowy",
+    "summary": "Raport porządkuje etapy produkcji, materiały i dostawców sprzętu. Analizuje koncentrację kluczowych zasobów w regionach oraz zależności w handlu między gospodarkami.",
+    "sources": [
+      {
+        "label": "OECD · pełny raport i metodologia",
+        "url": "https://www.oecd.org/en/publications/mapping-the-semiconductor-value-chain_4154cdbf-en.html"
+      }
+    ]
+  },
+  {
+    "id": "oecd-fabrication-capacity",
+    "kind": "report",
+    "places": [],
+    "scope": "Globalny",
+    "topics": [
+      "equipment"
+    ],
+    "title": "OECD: gdzie znajdują się moce produkcyjne fabryk chipów",
+    "date": "2025-12-01",
+    "status": "Raport branżowy",
+    "summary": "OECD zestawia zdolności produkcji wafli półprzewodnikowych według gospodarek i technologii. Publikacja opisuje też źródła i ograniczenia bazy danych.",
+    "sources": [
+      {
+        "label": "OECD · raport The chip landscape",
+        "url": "https://www.oecd.org/en/publications/the-chip-landscape_02dbd028-en.html"
+      }
+    ]
+  },
+  {
+    "id": "north-america-chips-cooperation",
+    "kind": "agreement",
+    "places": [
+      "CA",
+      "US",
+      "MX"
+    ],
+    "topics": [
+      "equipment"
+    ],
+    "title": "Kanada, USA i Meksyk zadeklarowały współpracę przy łańcuchu dostaw chipów",
+    "date": "2023-01-10",
+    "status": "Wspólna deklaracja",
+    "summary": "Deklaracja Ameryki Północnej obejmuje dążenie do wzmocnienia regionalnych łańcuchów dostaw, m.in. dla półprzewodników. Rząd Kanady opisuje też odrębne inwestycje w badania i pakowanie układów.",
+    "sources": [
+      {
+        "label": "Rząd Kanady · przegląd sektora półprzewodników",
+        "url": "https://www.ised-isde.canada.ca/site/ised/en/research-and-business-intelligence/industry-sector-intelligence/technology-industries/digital-technologiesict/canadian-semiconductor-industry"
+      }
+    ]
+  },
+  {
+    "id": "us-mexico-semiconductors",
+    "kind": "agreement",
+    "places": [
+      "US",
+      "MX"
+    ],
+    "topics": [
+      "equipment"
+    ],
+    "title": "USA i Meksyk zapowiedziały współpracę przy rozwoju sektora chipów",
+    "date": "2024-03-28",
+    "status": "Ogłoszone partnerstwo",
+    "summary": "Departament Stanu zapowiedział wspólną ocenę możliwości sektora półprzewodników w Meksyku w ramach funduszu ITSI, obejmującą infrastrukturę, kadry i otoczenie regulacyjne.",
+    "sources": [
+      {
+        "label": "Departament Stanu USA · komunikat",
+        "url": "https://2021-2025.state.gov/new-partnership-with-mexico-to-explore-semiconductor-supply-chain-opportunities/"
+      }
+    ]
+  },
+  {
+    "id": "eia-hormuz-energy",
+    "kind": "risk",
+    "places": [
+      "IR"
+    ],
+    "scope": "Energia i transport · cieśnina Ormuz",
+    "topics": [
+      "logistics"
+    ],
+    "title": "EIA opisuje ograniczenia żeglugi i pracy rafinerii w rejonie Ormuzu",
+    "date": "2026-12-17",
+    "status": "Obserwacja EIA",
+    "summary": "EIA powiązała niskie wykorzystanie rafinerii w regionie z działaniami zbrojnymi w konflikcie z Iranem i ograniczeniami żeglugi. Dokument opisuje kanał paliw i transportu.",
+    "sources": [
+      {
+        "label": "EIA · dane o eksporcie oleju napędowego",
+        "url": "https://www.eia.gov/TodayinEnergy/detail.php?id=68624"
+      },
+      {
+        "label": "UNCTAD · raport o transporcie morskim 2026",
+        "url": "https://unctad.org/publication/review-maritime-transport-2026"
+      }
+    ]
+  },
+  {
+    "id": "oecd-packaging",
+    "kind": "report",
+    "places": [],
+    "scope": "Globalny",
+    "topics": [
+      "equipment"
+    ],
+    "title": "OECD: montaż, testowanie i pakowanie półprzewodników",
+    "date": "2026-11-25",
+    "status": "Raport branżowy",
+    "summary": "Raport opisuje technologie pakowania 2D, 2.5D i 3D oraz metodę porównywania zdolności produkcyjnych spółek i zakładów.",
+    "sources": [
+      {
+        "label": "OECD · raport o pakowaniu",
+        "url": "https://www.oecd.org/en/publications/semiconductor-packaging-technologies_f1a8a5ac-en.html"
+      }
+    ]
+  },
+  {
+    "id": "eu-us-chip-supply-chain",
+    "kind": "agreement",
+    "places": [
+      "US",
+      "EU"
+    ],
+    "topics": [
+      "equipment",
+      "materials"
+    ],
+    "title": "UE i USA opisały wspólne mechanizmy dotyczące dostaw półprzewodników",
+    "date": "2024-04-05",
+    "status": "Wspólne oświadczenie Rady UE–USA ds. Handlu i Technologii",
+    "summary": "Strony wymieniły mechanizm wczesnego ostrzegania o zakłóceniach dostaw chipów i mechanizm wymiany informacji o wsparciu publicznym. Wskazały, że pierwszy wykorzystano przy monitorowaniu rynku galu i germanu.",
+    "sources": [
+      {
+        "label": "Komisja Europejska · wspólne oświadczenie",
+        "url": "https://futurium.ec.europa.eu/system/files/2024-04/Joint_Statement_EU-US_Trade_and_Technology_Council_of_4-5_April_2024_in_Leuven__Belgium.pdf#page=3"
+      }
+    ]
+  }
+]

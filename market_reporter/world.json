@@ -1,6 +1,48 @@
 {
  "_opis": "Spółki technologiczne i fundusze ETF do widoku 'Świat'. Symbole w formacie Yahoo Finance (końcówka = giełda). Ceny w walucie lokalnej. Listę możesz dowolnie zmieniać; symbol bez danych jest pomijany i wypisywany w panelu. 'type': 'etf' oznacza fundusz.",
  "companies": [
+ {
+  "ticker": "ISRG",
+  "name": "Intuitive Surgical",
+  "country": "USA",
+  "region": "Ameryka Północna",
+  "sector": "Robotyka"
+ },
+ {
+  "ticker": "TER",
+  "name": "Teradyne",
+  "country": "USA",
+  "region": "Ameryka Północna",
+  "sector": "Robotyka"
+ },
+ {
+  "ticker": "SYM",
+  "name": "Symbotic",
+  "country": "USA",
+  "region": "Ameryka Północna",
+  "sector": "Robotyka"
+ },
+ {
+  "ticker": "6954.T",
+  "name": "FANUC",
+  "country": "Japonia",
+  "region": "Azja",
+  "sector": "Robotyka"
+ },
+ {
+  "ticker": "6506.T",
+  "name": "Yaskawa Electric",
+  "country": "Japonia",
+  "region": "Azja",
+  "sector": "Robotyka"
+ },
+ {
+  "ticker": "AMX",
+  "name": "América Móvil",
+  "country": "Meksyk",
+  "region": "Ameryka Północna",
+  "sector": "Telekomunikacja"
+ },
   {
    "ticker": "ANT",
    "name": "Anthropic",

@@ -2,6 +2,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { CompanyNetwork } from "@/components/company-network";
+import { TechNorthAmerica } from "@/components/tech-north-america";
+import { TechTrade, tradeCalendar } from "@/components/tech-trade";
 import { TechMap, continentOf } from "@/components/tech-map";
 import { termIcs } from "@/lib/techradar";
 import { TechChart } from "@/components/tech-chart";
@@ -11,15 +14,16 @@ import {
   type Publication, type PublicationKind, type Relationship, type TechCompany,
 } from "@/lib/tech-radar";
 
-type View = "market" | "publications" | "relationships" | "calendar";
+type View = "market" | "publications" | "relationships" | "calendar" | "trade" | "northAmerica";
 const routes: [View, string, string][] = [
   ["market", "/", "Rynek dziś"], ["publications", "/publikacje/", "Publikacje"],
-  ["relationships", "/powiazania/", "Powiązania"], ["calendar", "/kalendarz/", "Kalendarz"],
+  ["northAmerica", "/ameryka-polnocna/", "Ameryka Północna"], ["relationships", "/powiazania/", "Powiązania"], ["trade", "/handel/", "Handel i regulacje"], ["calendar", "/kalendarz/", "Kalendarz"],
 ];
 const panel = "rounded-2xl border border-slate-700/70 bg-[#111c2c]";
 const control = "min-h-10 rounded-lg border border-slate-600 bg-[#0d1728] px-3 py-2 text-sm text-slate-100";
 const link = "text-sky-300 underline decoration-sky-300/50 underline-offset-4 hover:text-sky-100";
-const prioritySectors = ["AI i platformy", "Półprzewodniki", "Cyberbezpieczeństwo", "Oprogramowanie i chmura"];
+const tradeSectors = new Set(["AI i platformy", "Półprzewodniki", "Maszyny do produkcji chipów"]);
+const prioritySectors = ["AI i platformy", "Półprzewodniki", "Cyberbezpieczeństwo", "Robotyka", "Oprogramowanie i chmura"];
 const validDay = (value: string | null) => value && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) ? value : "";
 
 function PublisherLink({ row }: { row: { url: string; source: string } }) {
@@ -149,6 +153,7 @@ function Market({ companies, prices, records, relationships, day }: {
 
   return (
     <div className="space-y-5">
+      <Link className={`inline-block ${link}`} href="/ameryka-polnocna/">Przegląd Ameryki Północnej · USA, Kanada, Meksyk</Link>
       <TechMap prices={prices} countries={countries} continent={continent} country={country} select={(area, place) => {
         setContinent(area);
         setCountry(place);
@@ -194,6 +199,9 @@ function Market({ companies, prices, records, relationships, day }: {
                 </span>}
               </summary>
               <div className="border-t border-slate-700">
+                {tradeSectors.has(sector) && <div className="border-b border-slate-700/60 px-4 py-3 text-sm">
+                  <Link className={link} href="/handel/">Handel międzynarodowy i regulacje dla AI i chipów</Link>
+                </div>}
                 {members.map(([id, company]) => {
                   const quote = quotes.get(id);
                   return (
@@ -262,6 +270,8 @@ function RelationshipMap({ rows, companies, ticker }: {
           {participants.map((id) => <option value={id} key={id}>{name(id)}</option>)}
         </select>
       </label>
+      <CompanyNetwork focus={focus || (participants.includes("ANT") ? "ANT" : participants[0] || "")}
+        rows={rows} companies={companies} onFocus={setFocus} />
       {shown.length === 0 && <p className="text-sm text-slate-300">Brak udokumentowanych relacji dla tego wyboru.</p>}
       <div className="space-y-3">
         {shown.map((r) => <article key={r.id} className={`${panel} space-y-3 px-4 py-4`}>
@@ -276,15 +286,62 @@ function RelationshipMap({ rows, companies, ticker }: {
             <button type="button" key={id} onClick={() => setFocus(id)} className={`ml-1 ${link}`}>{name(id)}</button>)}</p> : null}
           <h2 className="font-semibold text-slate-100">{r.label}</h2>
           <p className="text-sm text-slate-300">{r.detail}</p>
-          <p className="text-sm text-slate-300">{r.status} · {shownDate(r.date)} · <PublisherLink row={r} /></p>
+          <p className="text-sm text-slate-300">{r.status} · {r.date.length === 7 ? r.date : shownDate(r.date)} · <PublisherLink row={r} /></p>
         </article>)}
       </div>
     </section>
   );
 }
 
-function Calendar({ records, companies, today, ticker }: {
-  records: Publication[]; companies: Record<string, TechCompany>; today: string; ticker: string;
+const hours = new Intl.DateTimeFormat("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
+
+function CalendarAgenda({ entries, kind, connected, companies }: {
+  entries: Publication[]; kind: "scheduled_at" | "published_at";
+  connected: Set<string>; companies: Record<string, TechCompany>;
+}) {
+  const groups = new Map<string, Publication[]>();
+  for (const row of entries) {
+    const value = row[kind];
+    if (!value) continue;
+    const day = warsawDay(value);
+    const group = groups.get(day) || [];
+    group.push(row);
+    groups.set(day, group);
+  }
+  return <div className="space-y-3">
+    {[...groups].map(([day, rows]) => <section key={day}>
+      <h3 className="bg-[#0d1728] px-3 py-2 font-semibold text-sky-200">{shownDate(day)}</h3>
+      <ul className="divide-y divide-slate-700">
+        {rows.map((row) => {
+          const value = row[kind];
+          const showTime = value && value.length > 10;
+          const linked = row.companies.filter((id) => connected.has(id));
+          return <li key={row.id} className="grid gap-x-3 gap-y-1 px-2 py-2 sm:grid-cols-[5.5rem_minmax(0,1fr)]">
+            <span className="text-xs tabular-nums text-slate-300 sm:pt-1">
+              {showTime ? hours.format(new Date(value)) : kind === "scheduled_at" ? "bez godziny" : ""}
+            </span>
+            <div className="min-w-0">
+              <a className="font-medium text-slate-100 hover:text-sky-300" href={row.url} target="_blank" rel="noreferrer">{row.title}</a>
+              <p className="flex flex-wrap gap-x-3 text-xs text-slate-300">
+                <PublisherLink row={row} />
+                {["odwołany", "przesunięty"].includes(row.status) && <span className="text-amber-300">{row.status}</span>}
+                {linked.map((id) => <Link key={id} href={`/powiazania/?t=${encodeURIComponent(id)}`} className={link}>
+                  Powiązania: {companies[id]?.name || id}
+                </Link>)}
+                {kind === "scheduled_at" && row.status !== "odwołany" && <button type="button" className={link}
+                  onClick={() => termIcs({ id: row.id, title: row.title, scheduledAt: row.scheduled_at, status: row.status,
+                    sourceRefs: [{ publisher: row.source, url: row.url }] })}>.ics</button>}
+              </p>
+            </div>
+          </li>;
+        })}
+      </ul>
+    </section>)}
+  </div>;
+}
+
+function Calendar({ records, companies, today, ticker, relationships }: {
+  records: Publication[]; companies: Record<string, TechCompany>; today: string; ticker: string; relationships: Relationship[];
 }) {
   const [company, setCompany] = useState(ticker);
   const [mode, setMode] = useState<"timeline" | "dates">("timeline");
@@ -292,6 +349,7 @@ function Calendar({ records, companies, today, ticker }: {
   const [start, setStart] = useState(today);
   const [picked, setPicked] = useState("");
   const end = addDays(start, span - 1);
+  const connected = new Set(relationships.flatMap((r) => [r.from, r.to, ...(r.also || [])]));
   const byCompany = records.filter((r) => !company || r.companies.includes(company));
   const terms = byCompany.filter((r) => r.scheduled_at)
     .sort((a, b) => (a.scheduled_at || "").localeCompare(b.scheduled_at || ""));
@@ -328,12 +386,12 @@ function Calendar({ records, companies, today, ticker }: {
       {mode === "timeline" ? <>
         <div>
           <h2 className="border-b border-slate-700 pb-2 text-lg font-semibold">Najbliższe ogłoszone terminy</h2>
-          {upcoming.length ? <PublicationRows records={upcoming} companies={companies} calendar /> :
+          {upcoming.length ? <CalendarAgenda entries={upcoming} kind="scheduled_at" connected={connected} companies={companies} /> :
             <p className="py-3 text-sm text-slate-300">Brak nadchodzących terminów w zebranych źródłach.</p>}
         </div>
         <div>
           <h2 className="border-b border-slate-700 pb-2 text-lg font-semibold">Ostatnio opublikowano</h2>
-          {recent.length ? <PublicationRows records={recent.slice(0, 20)} companies={companies} /> :
+          {recent.length ? <CalendarAgenda entries={recent.slice(0, 20)} kind="published_at" connected={connected} companies={companies} /> :
             <p className="py-3 text-sm text-slate-300">Brak publikacji z ostatnich 30 dni w zebranych źródłach.</p>}
           <Link className={link} href={company ? `/publikacje/?t=${encodeURIComponent(company)}` : "/publikacje/"}>Przejdź do rejestru publikacji</Link>
         </div>
@@ -374,7 +432,7 @@ function Calendar({ records, companies, today, ticker }: {
   );
 }
 
-const titles = { market: "Technologie dziś", publications: "Publikacje technologiczne", relationships: "Kto z kim współpracuje", calendar: "Kalendarz technologii" };
+const titles = { market: "Technologie dziś", publications: "Publikacje technologiczne", relationships: "Kto z kim współpracuje", calendar: "Kalendarz technologii", trade: "Handel i regulacje AI i chipów", northAmerica: "Technologie w Ameryce Północnej" };
 
 function Inner({ initial }: { initial: View }) {
   const params = useSearchParams();
@@ -419,7 +477,7 @@ function Inner({ initial }: { initial: View }) {
           </Link>)}
         </nav>
       </header>
-      {(!tech || techError) && <p role="status" className="text-sm text-slate-300">
+      {initial !== "trade" && (!tech || techError) && <p role="status" className="text-sm text-slate-300">
         {techError ? "Rejestr publikacji jest chwilowo niedostępny." : "Ładowanie rejestru publikacji…"}
       </p>}
       {initial === "market" && <>
@@ -448,9 +506,14 @@ function Inner({ initial }: { initial: View }) {
           : tech && <p className="text-sm text-slate-300">Brak publikacji dla wybranych filtrów.</p>}
         {from && tech && from < tech.retained_since && <p className="text-sm text-slate-300">Wybrany okres zaczyna się przed zakresem rejestru ({shownDate(tech.retained_since)}).</p>}
       </>}
-      {initial === "relationships" && tech && <RelationshipMap rows={relationships} companies={companies} ticker={ticker} />}
-      {initial === "calendar" && tech && <Calendar records={publications} companies={companies} today={today} ticker={ticker} />}
-      {tech && <details className={`${panel} px-4 py-3 text-sm`}>
+      {initial === "relationships" && <>
+        <Link className={link} href="/handel/">Mapa handlu i regulacji między państwami</Link>
+        {tech && <RelationshipMap rows={relationships} companies={companies} ticker={ticker} />}
+      </>}
+      {initial === "trade" && <TechTrade initialPlace={params.get("kraj") || ""} latest={publications.filter((row) => row.source === "BIS · Federal Register")} />}
+      {initial === "northAmerica" && <TechNorthAmerica companies={companies} prices={prices} records={publications} />}
+      {initial === "calendar" && <Calendar records={[...publications, ...tradeCalendar]} companies={companies} today={today} ticker={ticker} relationships={relationships} />}
+      {initial !== "trade" && tech && <details className={`${panel} px-4 py-3 text-sm`}>
         <summary className="cursor-pointer">Stan źródeł · sprawdzano {shownDate(tech.generated_at)}</summary>
         <ul className="mt-3 space-y-2 text-slate-300">
           {tech.sources.map((health) => <li key={health.id}>

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { BASE, pct, type WorldRow } from "@/lib/data";
 
 const places = [
-  ["USA", "Ameryka Północna", -99, 38], ["Kanada", "Ameryka Północna", -108, 57],
+  ["USA", "Ameryka Północna", -99, 38], ["Kanada", "Ameryka Północna", -108, 57], ["Meksyk", "Ameryka Północna", -102, 23],
   ["Chiny", "Azja", 105, 34], ["Tajwan", "Azja", 121, 24], ["Japonia", "Azja", 140, 38],
   ["Korea Płd.", "Azja", 128, 37], ["Indie", "Azja", 78, 22], ["Singapur", "Azja", 104, 1],
   ["Izrael", "Azja", 35, 31], ["Wielka Brytania", "Europa", -3, 54], ["Francja", "Europa", 2, 46],

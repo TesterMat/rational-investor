@@ -13,6 +13,30 @@
       "url": "https://investors.micron.com/news/press-release/2026/Micron-and-Apple-Expand-Partnership-with-American-made-Memory/"
     },
     {
+      "id": "anthropic-nvidia-engineering",
+      "from": "ANT",
+      "to": "NVDA",
+      "label": "Anthropic i NVIDIA: dostrajanie modeli i sprzętu",
+      "type": "Partnerstwo",
+      "status": "Ogłoszone partnerstwo techniczne",
+      "detail": "Anthropic ogłosił współpracę inżynieryjną nad dopasowaniem modeli do architektury NVIDIA. W komunikacie opisano osobno wykorzystanie systemów NVIDIA w mocy obliczeniowej udostępnianej przez Microsoft Azure.",
+      "date": "2025-11-18",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/news/microsoft-nvidia-anthropic-announce-strategic-partnerships"
+    },
+    {
+      "id": "amd-anthropic-2026",
+      "from": "AMD",
+      "to": "ANT",
+      "label": "AMD i Anthropic: moc obliczeniowa oparta na Helios",
+      "type": "Dostawy i zakupy",
+      "status": "Umowa opisana w prospekcie",
+      "detail": "Prospekt Anthropic opisuje umowę sprzętową podpisaną w lipcu 2026 r. Początkowa transza ma dotyczyć systemów AMD Helios kupowanych od zatwierdzonych producentów lub dostępnych przez usługodawców, z warunkami wskazanymi w prospekcie.",
+      "date": "2026-07",
+      "source": "Anthropic · prospekt, s. 192",
+      "url": "https://ipo.anthropic.com/documents/us/prospectus.pdf#page=192"
+    },
+    {
       "id": "anthropic-aws-compute-2026",
       "from": "AMZN",
       "to": "ANT",
