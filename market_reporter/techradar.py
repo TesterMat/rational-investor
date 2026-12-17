@@ -24,7 +24,7 @@ from . import config, world
 
 log = logging.getLogger(__name__)
 SCHEMA = 1
-EXPORT_REVISION = 3
+EXPORT_REVISION = 4
 CONFIG = Path(__file__).parent / "techradar_sources.json"
 REFRESH = timedelta(minutes=25)
 KEEP_DAYS = 90
