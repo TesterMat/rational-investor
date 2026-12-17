@@ -1,0 +1,42 @@
+{
+  "_opis": "Źródła widoku „Co opublikowano”. feeds: kanały wydawców czytane maszynowo (własne komunikaty wydawcy, nie agregatory). entities = stałe powiązanie z wydawcą; require_match = materiał wchodzi tylko, gdy w tytule lub opisie pada spółka z katalogu albo temat technologiczny. registry: wydawcy, których publikacje chcemy śledzić - częstotliwość i dostęp wpisujemy tylko wtedy, gdy są potwierdzone.",
+  "feeds": [
+    {"id": "nvidia", "publisher": "Nvidia Newsroom", "url": "https://nvidianews.nvidia.com/releases.xml", "kind": "komunikat", "entities": ["NVDA"]},
+    {"id": "micron", "publisher": "Micron Investor Relations", "url": "https://investors.micron.com/rss/news-releases.xml", "kind": "komunikat", "entities": ["MU"]},
+    {"id": "amd", "publisher": "AMD Investor Relations", "url": "https://ir.amd.com/rss/news-releases.xml", "kind": "komunikat", "entities": ["AMD"]},
+    {"id": "intel", "publisher": "Intel Newsroom", "url": "https://newsroom.intel.com/feed", "kind": "komunikat", "entities": ["INTC"]},
+    {"id": "arm", "publisher": "Arm Newsroom", "url": "https://newsroom.arm.com/feed", "kind": "komunikat", "entities": ["ARM"]},
+    {"id": "apple", "publisher": "Apple Newsroom", "url": "https://www.apple.com/newsroom/rss-feed.rss", "kind": "komunikat", "entities": ["AAPL"]},
+    {"id": "microsoft", "publisher": "Microsoft - blog", "url": "https://blogs.microsoft.com/feed/", "kind": "blog", "entities": ["MSFT"]},
+    {"id": "google", "publisher": "Google - blog", "url": "https://blog.google/rss/", "kind": "blog", "entities": ["GOOGL"]},
+    {"id": "amazon", "publisher": "Amazon - newsroom", "url": "https://www.aboutamazon.com/news/rss", "kind": "komunikat", "entities": ["AMZN"]},
+    {"id": "meta", "publisher": "Meta Newsroom", "url": "https://about.fb.com/news/feed/", "kind": "komunikat", "entities": ["META"]},
+    {"id": "openai", "publisher": "OpenAI News", "url": "https://openai.com/news/rss.xml", "kind": "komunikat", "private": "OpenAI", "topics": ["AI i platformy"]},
+    {"id": "cloudflare", "publisher": "Cloudflare - blog", "url": "https://blog.cloudflare.com/rss/", "kind": "blog", "entities": ["NET"]},
+    {"id": "sia", "publisher": "Semiconductor Industry Association (SIA)", "url": "https://www.semiconductors.org/feed/", "kind": "raport_branzowy", "topics": ["Półprzewodniki"]},
+    {"id": "ms-podcast", "publisher": "Morgan Stanley - Thoughts on the Market", "url": "https://rss.art19.com/thoughts-on-the-market", "kind": "podcast", "require_match": true, "access": "Publiczny"},
+    {"id": "gs-podcast", "publisher": "Goldman Sachs - Exchanges", "url": "https://feeds.megaphone.fm/GLD9218176758", "kind": "podcast", "require_match": true, "access": "Publiczny"}
+  ],
+  "registry": [
+    {"group": "bank", "publisher": "Goldman Sachs", "url": "https://www.goldmansachs.com/insights"},
+    {"group": "bank", "publisher": "Morgan Stanley", "url": "https://www.morganstanley.com/ideas"},
+    {"group": "bank", "publisher": "JPMorgan", "url": "https://www.jpmorgan.com/insights/global-research"},
+    {"group": "bank", "publisher": "Bank of America"}, {"group": "bank", "publisher": "UBS"}, {"group": "bank", "publisher": "Citi"},
+    {"group": "bank", "publisher": "Barclays"}, {"group": "bank", "publisher": "Deutsche Bank"}, {"group": "bank", "publisher": "Wedbush"},
+    {"group": "bank", "publisher": "Bernstein"}, {"group": "bank", "publisher": "Jefferies"}, {"group": "bank", "publisher": "Mizuho"},
+    {"group": "bank", "publisher": "TD Cowen"}, {"group": "bank", "publisher": "Susquehanna"}, {"group": "bank", "publisher": "Evercore ISI"},
+    {"group": "branza", "publisher": "Semiconductor Industry Association (SIA)", "url": "https://www.semiconductors.org"},
+    {"group": "branza", "publisher": "WSTS", "url": "https://www.wsts.org"},
+    {"group": "branza", "publisher": "SEMI", "url": "https://www.semi.org"},
+    {"group": "branza", "publisher": "TrendForce", "url": "https://www.trendforce.com"},
+    {"group": "branza", "publisher": "SemiAnalysis", "url": "https://semianalysis.com"},
+    {"group": "branza", "publisher": "DigiTimes", "url": "https://www.digitimes.com"},
+    {"group": "branza", "publisher": "Counterpoint Research", "url": "https://www.counterpointresearch.com"},
+    {"group": "branza", "publisher": "Gartner", "url": "https://www.gartner.com"},
+    {"group": "branza", "publisher": "IDC", "url": "https://www.idc.com"},
+    {"group": "branza", "publisher": "Omdia"},
+    {"group": "branza", "publisher": "TechInsights", "url": "https://www.techinsights.com"},
+    {"group": "branza", "publisher": "Synergy Research", "url": "https://www.srgresearch.com"},
+    {"group": "branza", "publisher": "MLCommons", "url": "https://mlcommons.org"}
+  ]
+}

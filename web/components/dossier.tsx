@@ -54,6 +54,7 @@ export function Dossier({ data }: { data: Data | null }) {
         {c.identity.filings?.length ? <ul>{c.identity.filings.slice(0, 4).map((f, i) => <li key={i}><a className="text-sky-400 underline" href={f.url} target="_blank" rel="noreferrer">{f.date} · {f.form}</a> <span className="text-neutral-500">{f.opis}</span></li>)}</ul> : <span className="text-neutral-500">brak</span>}
       </div>
       <p className="mt-3 flex flex-wrap gap-x-4 text-sm">
+        <Link className="text-sky-400" href={`/?w=publikacje&p=${ticker}`}>Publikacje spółki →</Link>
         <Link className="text-sky-400" href={`/wykres/?t=${ticker}`}>Wykres →</Link>
         <Link className="text-sky-400" href={`/wycena/?t=${ticker}`}>Wycena i scenariusze →</Link>
         <Link className="text-sky-400" href="/portfel/">Scenariusze strat w portfelu →</Link>

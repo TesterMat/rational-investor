@@ -824,7 +824,7 @@ def test_decision_engine(tmp_path, monkeypatch):
     assert not dec.performance({"signals": losers["signals"][:9], "days": []})["suspended"]
 
 
-def test_rule_based_schedule():
+def test_rule_based_schedule(tmp_path):
     from datetime import date
     from market_reporter import schedule
 
@@ -836,7 +836,10 @@ def test_rule_based_schedule():
     assert ("Nasdaq-100: coroczna r", "2026-12-21") in by and ("Nasdaq-100: ogłoszenie", "2026-12-11") in by
     assert ("Nasdaq-100: kwartalny ", "2027-03-22") in by
     assert any(e["type"] == "13f" and e["date"].startswith("2027-02-15") for e in ev)  # 14.02.2027 to niedziela
-    mondays = [e for e in ev if e["type"] == "raport"]
+    assert not [e for e in ev if e["type"] == "raport"]  # zwyczaj nie tworzy terminu (np. poniedziałkowa nota banku)
+    weekly = tmp_path / "r.json"
+    weekly.write_text('{"events": [{"title": "X", "rule": "weekly", "weekday": 0, "url": "u", "note": "n"}]}', encoding="utf-8")
+    mondays = schedule.recurring(now, weekly)
     assert len(mondays) == schedule.WEEKS_AHEAD and mondays[0]["date"].startswith("2026-12-21")
     assert all(not e["confirmed"] and e["note"] and e["url"] for e in ev)
 
