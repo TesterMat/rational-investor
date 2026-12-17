@@ -174,3 +174,13 @@ def test_general_company_newsroom_can_require_technology_topic():
     entries = [entry("Visiting city parks", "https://example.test/parks"),
                entry("The latest semiconductor release", "https://example.test/chip")]
     assert [r["title"] for r in tr.from_feed(source, entries, CAT, NOW)] == ["The latest semiconductor release"]
+
+
+def test_stored_nontech_publication_is_removed_when_audience_filter_changes(tmp_path):
+    source = {"id": "test", "publisher": "Example", "url": "https://example.test/rss", "kind": "komunikat", "entities": ["NVDA"]}
+    state = {}
+    local_entries = {"https://example.test/rss": [entry("City park grant", "https://example.test/parks")]}
+    initial = run(tmp_path, state, [source], local_entries)
+    assert len(initial["records"]) == 1
+    updated = run(tmp_path, state, [{**source, "require_topic": True}], {"https://example.test/rss": []})
+    assert updated["records"] == []
