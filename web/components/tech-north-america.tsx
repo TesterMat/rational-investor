@@ -25,7 +25,7 @@ const annual = [
     url: "https://shopifyinvestors.gcs-web.com/static-files/9e6d9585-2f53-4cff-8582-dfb6b2d9ba7a#page=75" },
 ] as const;
 
-const panel = "rounded-2xl border border-slate-700/70 bg-[#111c2c]";
+const panel = "calendar-panel";
 const link = "text-sky-200 underline underline-offset-4";
 
 export function TechNorthAmerica({ companies, prices, records }: {

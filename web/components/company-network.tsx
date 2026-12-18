@@ -14,7 +14,7 @@ export function CompanyNetwork({ focus, rows, companies, onFocus }: {
   const mid = height / 2;
 
   return (
-    <section className="space-y-2 rounded-2xl border border-slate-700 bg-[#111c2c] px-3 py-3" aria-label="Sieć relacji biznesowych">
+    <section className="space-y-2 calendar-panel px-3 py-3" aria-label="Sieć relacji biznesowych">
       <svg viewBox={`0 0 640 ${height}`} role="group" aria-label={`Mapa powiązań: ${name(focus)}`}
         className="mx-auto max-h-96 w-full text-slate-100">
         {neighbors.map((id, index) => {

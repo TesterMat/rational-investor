@@ -6,7 +6,7 @@ import { num, pct, tone, useData, useStored } from "@/lib/data";
 import { trends } from "@/lib/market-trends";
 import { shownDate } from "@/lib/tech-radar";
 
-const box = "rounded-xl border border-slate-700/80 bg-[#101b2c] px-3 py-2";
+const box = "calendar-panel px-3 py-2";
 const link = "text-sky-300 underline decoration-sky-300/50 underline-offset-2";
 const themes = [...new Set(trends.map((trend) => trend.sector))];
 const blank = { subject: "cyber", horizon: "2030", thesis: "", evidence: "", invalidation: "" };

@@ -3,7 +3,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useState } from "react";
 import { CompanyRoadmap } from "@/components/company-roadmap";
-import { CompanyContext, CompanyEnthusiasm, MarketEnthusiasm } from "@/components/market-enthusiasm";
+import { CompanyEnthusiasm, MarketEnthusiasm } from "@/components/market-enthusiasm";
+import { CompanyContext, ResearchQueue } from "@/components/company-facts";
+import { CalendarDate } from "@/components/calendar-date";
+import { Page } from "@/components/ui";
 import { CompanyNetwork } from "@/components/company-network";
 import { TechNorthAmerica } from "@/components/tech-north-america";
 import { TechTrade, tradeCalendar } from "@/components/tech-trade";
@@ -17,7 +20,7 @@ import {
 } from "@/lib/tech-radar";
 
 type View = "market" | "publications" | "relationships" | "calendar" | "trade" | "northAmerica" | "roadmaps";
-const panel = "rounded-xl border border-slate-700/70 bg-[#111c2c]";
+const panel = "calendar-panel";
 const control = "min-h-8 rounded-md border border-slate-600 bg-[#0d1728] px-2 py-1 text-xs text-slate-100";
 const link = "text-sky-300 underline decoration-sky-300/50 underline-offset-4 hover:text-sky-100";
 const tradeSectors = new Set(["AI i platformy", "Półprzewodniki", "Maszyny do produkcji chipów"]);
@@ -150,7 +153,7 @@ function DailyFocus({ companies, records, sources, checked, relationships }: {
   return <section className={`${panel} space-y-2 px-3 py-2`} aria-labelledby="daily-focus">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 id="daily-focus" className="text-xl font-semibold">Do sprawdzenia dziś</h2>
+        <h2 id="daily-focus" className="text-xl font-semibold">Przegląd publikacji</h2>
         <p className="mt-1 text-xs text-slate-300">Odczyt {shownDate(checked)} · źródła z udanym odczytem {sourcesOk}/{sources.length}</p>
       </div>
       <label className="flex items-center gap-2 text-sm">Okres
@@ -463,8 +466,6 @@ function RelationshipMap({ rows, companies, records, ticker }: {
 
 const hours = new Intl.DateTimeFormat("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
 
-const dateCell = new Intl.DateTimeFormat("pl-PL", { day: "2-digit", month: "2-digit", timeZone: "UTC" });
-const dateCellWithYear = new Intl.DateTimeFormat("pl-PL", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" });
 const agendaDate = (row: Publication) => row.scheduled_at || row.published_at;
 
 function CalendarAgenda({ entries, connected, companies, today }: {
@@ -484,7 +485,7 @@ function CalendarAgenda({ entries, connected, companies, today }: {
     {[...groups].map(([day, rows]) => <section key={day} aria-label={shownDate(day)}
       className="grid gap-x-3 border-b border-slate-700/80 last:border-0 sm:grid-cols-[4.5rem_minmax(0,1fr)]">
       <h3 title={shownDate(day)} className="pt-1.5 text-sm font-semibold tabular-nums text-sky-200">
-        <time dateTime={day} aria-label={shownDate(day)}>{(day.slice(0, 4) === today.slice(0, 4) ? dateCell : dateCellWithYear).format(new Date(day + "T12:00:00Z"))}</time>
+        <CalendarDate value={day} />
       </h3>
       <ul className="min-w-0 divide-y divide-slate-700/60">
         {rows.map((row) => {
@@ -652,18 +653,17 @@ function Inner({ initial }: { initial: View }) {
   });
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-3 px-3 pb-24 pt-3 text-slate-100 sm:px-5 md:pb-8">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-slate-700 pb-2">
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{titles[initial]}</h1>
-        <div className="flex items-baseline gap-3 text-xs text-slate-300">
-          {initial === "market" && <><Link className={link} href="/trendy/">Trendy rynku</Link><Link className={link} href="/proces/">Zacznij analizę</Link></>}{shownDate(today)}
-        </div>
-      </header>
+    <Page title={titles[initial]} meta={
+      <div className="flex items-baseline gap-3 text-xs text-slate-300">
+        {initial === "market" && <><Link className={link} href="/trendy/">Trendy rynku</Link><Link className={link} href="/proces/">Zacznij analizę</Link></>}{shownDate(today)}
+      </div>
+    }>
       {initial !== "trade" && (!tech || techError) && <p role="status" className="text-sm text-slate-300">
         {techError ? "Rejestr publikacji jest chwilowo niedostępny." : "Ładowanie rejestru publikacji…"}
       </p>}
       {initial === "market" && <>
         <MarketEnthusiasm prices={prices} source={data?.world?.source || "Yahoo Finance"} />
+        {tech && <ResearchQueue records={publications} companies={companies} />}
         {tech && <DailyFocus companies={companies} records={publications} sources={tech.sources} checked={tech.generated_at} relationships={relationships} />}
         <Market companies={companies} prices={prices} records={publications} relationships={relationships} day={today} />
       </>}
@@ -716,7 +716,7 @@ function Inner({ initial }: { initial: View }) {
         <Link className={link} href="/kalendarz-archiwum/">Kalendarz ogólny</Link>
         </div>
       </details></footer>
-    </main>
+    </Page>
   );
 }
 

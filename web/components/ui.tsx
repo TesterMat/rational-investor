@@ -6,7 +6,7 @@ import { plTime, useData } from "@/lib/data";
 
 export function Card({ title, children, right }: { title?: string; children: ReactNode; right?: ReactNode }) {
   return (
-    <section className="rounded-xl border border-neutral-800 bg-neutral-900 px-3 py-2.5">
+    <section className="calendar-panel px-3 py-2.5">
       {title && (
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-neutral-100">{title}</h2>
@@ -103,12 +103,12 @@ export function Freshness() {
   return <Badge kind={age > 60 ? "warn" : "ok"}>Dane z {plTime(data.meta.generated_at)}{age > 60 ? " – nieaktualne" : ""}</Badge>;
 }
 
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+export function Page({ title, children, meta }: { title: string; children: ReactNode; meta?: ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-2.5 px-3 pb-20 pt-3 md:max-w-5xl md:px-5 md:pb-8 md:pt-4">
-      <header className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-bold">{title}</h1>
-        <Freshness />
+    <main className="calendar-page">
+      <header className="calendar-heading">
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
+        {meta ?? <Freshness />}
       </header>
       {children}
     </main>
