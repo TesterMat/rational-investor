@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
-import { Card, Page, Src } from "@/components/ui";
+import { Card, Details, Page, Src } from "@/components/ui";
 import { plDay, useTechRadar, type Application } from "@/lib/techradar";
 
 const MONTHS = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
@@ -34,27 +34,40 @@ export default function Applications() {
   const { data, error } = useTechRadar();
   const [industry, setIndustry] = useState("");
   const [supplier, setSupplier] = useState("");
+  const [sector, setSector] = useState("");
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    setIndustry(q.get("b") || ""); setSupplier(q.get("t") || "");
+    setIndustry(q.get("b") || ""); setSupplier(q.get("t") || ""); setSector(q.get("s") || "");
   }, []);
-  const pick = (b: string, t: string) => {
-    setIndustry(b); setSupplier(t);
-    const q = new URLSearchParams({ ...(b && { b }), ...(t && { t }) }).toString();
+  const go = (b: string, t: string, sec: string) => {
+    setIndustry(b); setSupplier(t); setSector(sec);
+    const q = new URLSearchParams({ ...(b && { b }), ...(t && { t }), ...(sec && { s: sec }) }).toString();
     window.history.replaceState(null, "", window.location.pathname + (q ? `?${q}` : ""));
   };
-  const rows = data?.applications || [];
+  const pick = (b: string, t: string) => go(b, t, sector);
+  const all = data?.applications || [];
   const name = (id: string) => data?.companies?.[id]?.name || id;
+  const sectorOf = (id: string) => data?.companies?.[id]?.sector || "Inne technologie";
+  const sectors = [...new Set(Object.values(data?.companies || {}).map((c) => c.sector))].sort((x, y) => x.localeCompare(y));
+  const rows = sector ? all.filter((a) => sectorOf(a.supplier) === sector) : all;
+  const missing = Object.entries(data?.companies || {}).filter(([id, c]) => (!sector || c.sector === sector) && !all.some((a) => a.supplier === id))
+    .map(([, c]) => c.name).sort((x, y) => x.localeCompare(y));
   const industries = [...new Set(rows.map((a) => a.industry))].sort((x, y) => rows.filter((a) => a.industry === y).length - rows.filter((a) => a.industry === x).length);
   const suppliers = [...new Set(rows.map((a) => a.supplier))].sort((x, y) => name(x).localeCompare(name(y)));
   const visible = rows.filter((a) => (!industry || a.industry === industry) && (!supplier || a.supplier === supplier));
   const count = (t: string, b: string) => rows.filter((a) => a.supplier === t && a.industry === b).length;
 
   return (
-    <Page title="Gdzie trafia technologia" meta={<span className="text-xs text-neutral-400">{rows.length ? `Stan wpisów: ${plDay(rows[0].checkedAt)}` : ""}</span>}>
+    <Page title="Gdzie trafia technologia" meta={<span className="text-xs text-neutral-400">{all.length ? `Stan wpisów: ${plDay(all[0].checkedAt)}` : ""}</span>}>
       <p className="text-sm text-neutral-300">Kto poza branżą technologiczną używa układów, platform i modeli AI – i do czego. Każdy wpis pochodzi z komunikatu dostawcy lub odbiorcy; lista obejmuje tylko to, co udało się potwierdzić w źródle, więc nie jest pełna.</p>
       {error && <p className="text-sm text-amber-300">Nie udało się wczytać danych.</p>}
-      {data && !rows.length && <p className="text-sm text-neutral-300">Brak zweryfikowanych danych.</p>}
+      {all.length > 0 && <label className="flex flex-wrap items-center gap-2 text-sm">Sektor dostawcy
+        <select value={sector} onChange={(e) => go("", "", e.target.value)} className="rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-1.5 text-sm text-neutral-100">
+          <option value="">Wszystkie sektory ({all.length})</option>
+          {sectors.map((x) => <option key={x} value={x}>{x} ({all.filter((a) => sectorOf(a.supplier) === x).length})</option>)}
+        </select>
+      </label>}
+      {data && !rows.length && <p className="text-sm text-neutral-300">Brak zweryfikowanych danych{sector ? " dla tego sektora" : ""}.</p>}
       {rows.length > 0 && <>
         <Card title="Mapa: dostawca → branża">
           <div className="overflow-x-auto">
@@ -89,6 +102,10 @@ export default function Applications() {
             </ul>
           </Card>
         ))}
+        {missing.length > 0 && <Details summary={`Spółki z katalogu bez potwierdzonego wpisu (${missing.length})`}>
+          <p className="text-sm text-neutral-300">{missing.join(", ")}</p>
+          <p className="text-xs text-neutral-400">Brak wpisu oznacza tylko, że nie znaleziono komunikatu z nazwanym odbiorcą spoza branży technologicznej – nie że takich odbiorców nie ma.</p>
+        </Details>}
         <Src>Status podaje, co mówi źródło: zapowiedź, umowa, produkt w sprzedaży albo sama deklaracja dostawcy. Aplikacja nie ocenia wpływu tych wdrożeń na wyniki ani kurs spółek.</Src>
       </>}
     </Page>
