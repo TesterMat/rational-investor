@@ -288,6 +288,7 @@ Zasada: aplikacja nie szuka powodu do inwestowania, tylko sprawdza, czy jest wys
 
 
 > Ekran „Kalkulatory” (transakcja, transze, kontrakt, podaż i popyt, ponad rynek, wzrost realny, odrobienie straty) został usunięty na życzenie użytkownika; wiersze tabel powyżej, które się do niego odwołują, opisują stan sprzed usunięcia.
+> Ekran „Wycena” (DCF w scenariuszach, reverse DCF) także został usunięty na życzenie użytkownika; odwołania do niego w tabelach powyżej opisują stan sprzed usunięcia.
 
 ## Co opublikowano (ekran startowy)
 

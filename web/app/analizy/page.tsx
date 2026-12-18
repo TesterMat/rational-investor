@@ -35,12 +35,12 @@ export default function Today() {
             {verdicts.map((v) => (
               <li key={v.ticker} className="py-3">
                 <div className="flex items-center justify-between gap-2">
-                  <Link href={`/wycena/?t=${v.ticker}`} className="font-semibold">{v.ticker}</Link>
+                  <Link href={`/wykres/?t=${v.ticker}`} className="font-semibold">{v.ticker}</Link>
                   <span className="flex items-center gap-3"><Link href={`/wykres/?t=${v.ticker}`} className="text-xs text-sky-400">wykres →</Link><VerdictBadge v={v.verdict} /></span>
                 </div>
                 <div className="mt-1 grid grid-cols-3 gap-2 text-xs tabular-nums">
                   <div><div className="text-neutral-500">Cena</div>{num(v.price)} <span className={tone(v.change)}>{pct(v.change, 1)}</span></div>
-                  <div><div className="text-neutral-500">Szacowana wartość</div>{v.value ? num(v.value) : <Link className="text-sky-400" href={`/wycena/?t=${v.ticker}`}>ustaw →</Link>}</div>
+                  <div><div className="text-neutral-500">Szacowana wartość</div>{v.value ? num(v.value) : "—"}</div>
                   <div><div className="text-neutral-500">Cena vs wartość</div><span className={v.deviation == null ? "" : v.deviation > 0 ? "text-red-400" : "text-emerald-400"}>{deviationText(v.deviation)}</span></div>
                 </div>
                 <p className="mt-1 text-sm">{v.headline}</p>

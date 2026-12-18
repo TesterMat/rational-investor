@@ -47,8 +47,7 @@ export default function Companies() {
                 {f.reverse_dcf?.wzrost_fcf_w_cenie != null && (
                   <p className="mt-3 rounded-lg bg-neutral-800 p-3 text-sm">
                     <b>Co rynek zakłada w cenie?</b> Przy stopie dyskontowej 10% obecna wycena wymaga wzrostu wolnych przepływów o ok.{" "}
-                    <b>{pct(f.reverse_dcf.wzrost_fcf_w_cenie * 100, 1).replace("+", "")} rocznie przez 10 lat</b>.{" "}
-                    <Link href={`/wycena/?t=${c.ticker}`} className="text-sky-400">Sprawdź w module wyceny →</Link>
+                    <b>{pct(f.reverse_dcf.wzrost_fcf_w_cenie * 100, 1).replace("+", "")} rocznie przez 10 lat</b>.
                   </p>
                 )}
                 <div className="mt-2"><Src>{f.source}</Src></div>

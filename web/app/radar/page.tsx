@@ -90,7 +90,7 @@ function StatementCard({ s }: { s: Statement }) {
         <Details summary="Propozycja aktualizacji wyceny">
           <p>{num(s.wycena.poprzednia_wycena)} → <b>{num(s.wycena.nowa_wycena)} USD/akcję</b> · cena {num(s.wycena.cena_rynkowa)} · margines bezpieczeństwa {mos(s.wycena.margines_bezpieczenstwa)} · niepewność: {s.wycena.niepewnosc}</p>
           <ul className="list-disc pl-5">{s.wycena.zmiany.map((z, i) => <li key={i}>{z.opis}: {z.parametr === "revenue" || z.parametr === "cash" || z.parametr === "debt" ? `${big(z.bylo)} → ${big(z.jest)}` : `${num(z.bylo, 3)} → ${num(z.jest, 3)}`} – {z.uzasadnienie}</li>)}</ul>
-          <p className="text-xs text-neutral-400">Przyczyna: {s.wycena.przyczyna}. {s.wycena.status}. <Link className="text-sky-400" href={`/wycena/?t=${s.wycena.ticker}`}>Rozważ w module wyceny →</Link></p>
+          <p className="text-xs text-neutral-400">Przyczyna: {s.wycena.przyczyna}. {s.wycena.status}.</p>
         </Details>
       ) : a.propozycja_wyceny.odrzucono ? <p className="mt-2 text-[11px] text-neutral-500">Wycena bez zmian: {a.propozycja_wyceny.odrzucono}</p> : null}
       {!!s.inne_zrodla?.length && (

@@ -29,7 +29,7 @@ export function Dossier({ data }: { data: Data | null }) {
           <div className="text-xs text-neutral-500">{q?.source || "brak notowania"}{q?.as_of ? `, ${q.as_of.slice(0, 16).replace("T", " ")}` : ""}</div></div>
         <div><div className="text-xs text-neutral-500">Status instrumentu</div><Badge kind={c.identity.verified ? "ok" : "warn"}>{c.identity.verified ? "zweryfikowany w SEC" : "niezweryfikowany"}</Badge>
           <div className="text-xs text-neutral-500">{c.identity.exchange || c.identity.status}</div></div>
-        <div><div className="text-xs text-neutral-500">Twoja wycena</div>{value ? num(value) : <Link className="text-sky-400" href={`/wycena/?t=${ticker}`}>ustaw →</Link>}</div>
+        <div><div className="text-xs text-neutral-500">Twoja wycena</div>{value ? num(value) : "—"}</div>
         <div><div className="text-xs text-neutral-500">Cena vs wartość</div><span className={dev == null ? "" : dev > 0 ? "text-red-400" : "text-emerald-400"}>{deviationText(dev)}</span></div>
       </div>
       {s ? (
@@ -52,7 +52,6 @@ export function Dossier({ data }: { data: Data | null }) {
       <p className="mt-3 flex flex-wrap gap-x-4 text-sm">
         <Link className="text-sky-400" href={`/publikacje/?t=${encodeURIComponent(ticker)}`}>Publikacje spółki →</Link>
         <Link className="text-sky-400" href={`/wykres/?t=${ticker}`}>Wykres →</Link>
-        <Link className="text-sky-400" href={`/wycena/?t=${ticker}`}>Wycena i scenariusze →</Link>
         <Link className="text-sky-400" href="/portfel/">Scenariusze strat w portfelu →</Link>
       </p>
       <Src>Alternatywą zawsze jest pozostanie w gotówce. Agent nie zna Twojego portfela ani horyzontu (są zapisane tylko w tej przeglądarce) – uwzględnij je sam w liście kontrolnej poniżej.</Src>

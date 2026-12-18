@@ -57,7 +57,7 @@ const GROUPS = [
     ["/ameryka-polnocna/", "Ameryka Północna", "🌎"]]],
   ["Narzędzia", [["/swiat/", "Świat", "🌍"], ["/spolki/", "Obserwowane spółki", "🏢"], ["/radar/", "Radar wypowiedzi", "📡"],
     ["/alerty/", "Alerty", "⚡"], ["/zmiennosc/", "Zmienność", "🌡️"], ["/sygnaly/", "Sygnały", "🧭"],
-    ["/wycena/", "Wycena", "⚖️"], ["/portfel/", "Portfel", "💼"], ["/decyzja/", "Decyzja", "🛡️"]]],
+    ["/portfel/", "Portfel", "💼"], ["/decyzja/", "Decyzja", "🛡️"]]],
 ] as const;
 
 /** Telefon: dolny pasek przewijany w bok. Komputer: stały panel boczny z grupami. */
