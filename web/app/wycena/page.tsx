@@ -26,10 +26,10 @@ const PRICE_VS_VALUE = [
 ] as const;
 const EMPTY: Inputs = { revenue: 0, marginNow: 0, shares: 0, cash: 0, debt: 0, price: 0, r: 0.10, tg: 0.03 };
 
-function Field({ label, value, onChange, unit, scale = 1 }: { label: string; value: number; onChange: (v: number) => void; unit?: string; scale?: number }) {
+function Field({ label, value, onChange, unit, scale = 1, placeholder }: { label: string; value: number; onChange: (v: number) => void; unit?: string; scale?: number; placeholder?: string }) {
   return (
     <label className="block text-xs text-neutral-400">{label}{unit && ` (${unit})`}
-      <input type="number" inputMode="decimal" value={Number.isFinite(value) ? +(value / scale).toFixed(4) : ""}
+      <input type="number" inputMode="decimal" placeholder={placeholder} value={Number.isFinite(value) ? +(value / scale).toFixed(scale >= 1e6 ? 1 : 4) : ""}
         onChange={(e) => onChange(parseFloat(e.target.value) * scale || 0)} className="mt-1 text-sm text-neutral-100" />
     </label>
   );
@@ -57,7 +57,7 @@ function Valuation() {
 
   const { data: radar } = useRadar();
   const proposals = (radar?.statements || []).filter((s) => s.wycena?.ticker === ticker).map((s) => ({ s, p: s.wycena as Proposal }));
-  const verdict = verdictFor(ticker, data, radar, valueOk(perShare(inp, scen[1])));
+  const verdict = verdictFor(ticker, data, radar, company?.fundamentals?.fcf == null && !inp.marginNow ? null : valueOk(perShare(inp, scen[1])));
   const [applied, setApplied] = useState<string | null>(null);
   const apply = (id: string, p: Proposal) => {
     const ni = { ...inp }; const ns = scen.map((x) => ({ ...x }));
@@ -68,10 +68,12 @@ function Valuation() {
     setInp(ni); setScen(ns); setApplied(id);
   };
   const set = (k: keyof Inputs) => (v: number) => setInp({ ...inp, [k]: v });
-  const values = scen.map((s) => perShare(inp, s));
+  // Brak danych o wolnych przepływach to nie to samo co marża 0 - bez niej nie liczymy wartości
+  const noFcf = company?.fundamentals?.fcf == null && !inp.marginNow;
+  const values = scen.map((s) => (noFcf ? NaN : perShare(inp, s)));
   const valid = values.every(Number.isFinite);
   const lo = Math.min(...values), hi = Math.max(...values), base = values[1];
-  const implied = useMemo(() => (inp.price ? impliedGrowth(inp, scen[1].marginT) : null), [inp, scen]);
+  const implied = useMemo(() => (inp.price && !noFcf ? impliedGrowth(inp, scen[1].marginT) : null), [inp, scen, noFcf]);
   const maxBar = Math.max(hi, inp.price) * 1.15;
   const posPct = (v: number) => `${Math.max(0, Math.min(100, (v / maxBar) * 100))}%`;
 
@@ -131,7 +133,7 @@ function Valuation() {
       <Card title="Dane wejściowe">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Przychody 12 mies." unit="mln USD" value={inp.revenue} onChange={set("revenue")} scale={1e6} />
-          <Field label="Obecna marża FCF" unit="%" value={inp.marginNow} onChange={set("marginNow")} scale={0.01} />
+          <Field label="Obecna marża FCF" unit="%" value={noFcf ? NaN : inp.marginNow} onChange={set("marginNow")} scale={0.01} placeholder="brak danych" />
           <Field label="Liczba akcji" unit="mln" value={inp.shares} onChange={set("shares")} scale={1e6} />
           <Field label="Cena rynkowa" unit="USD" value={inp.price} onChange={set("price")} />
           <Field label="Gotówka" unit="mln USD" value={inp.cash} onChange={set("cash")} scale={1e6} />
@@ -139,6 +141,9 @@ function Valuation() {
           <Field label="Stopa dyskontowa" unit="%" value={inp.r} onChange={set("r")} scale={0.01} />
           <Field label="Wzrost po 10 latach" unit="%" value={inp.tg} onChange={set("tg")} scale={0.01} />
         </div>
+        {noFcf && <p className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+          Brak zweryfikowanych danych o wolnych przepływach pieniężnych (FCF) tej spółki. Wpisz obecną marżę FCF z raportu spółki – bez niej wartość na akcję nie jest liczona.
+        </p>}
         <Src>Wstępnie wypełnione danymi z Yahoo Finance ({company?.fundamentals?.source ? "agregator" : "brak"}) – zweryfikuj w raporcie SEC. Zmiany zapisują się na tym urządzeniu.</Src>
       </Card>
 
