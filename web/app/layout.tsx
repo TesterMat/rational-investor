@@ -18,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#080d17", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pl" className="h-full antialiased">
-      <body className="flex min-h-full flex-col md:pl-56">
+      <body className="flex min-h-full flex-col md:pl-48">
         <Nav />
         {children}
         <SW />

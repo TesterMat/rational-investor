@@ -7,6 +7,7 @@ import {
   type IPriceLine, type ISeriesApi, type SeriesType, type Time,
 } from "lightweight-charts";
 import { CompanyTerms } from "@/components/company-terms";
+import { CompanyEnthusiasm } from "@/components/market-enthusiasm";
 import { Badge, Card, NoData, Page, Src } from "@/components/ui";
 import { Pills } from "@/components/fields";
 import { useLive } from "@/components/live";
@@ -303,6 +304,13 @@ function Inner() {
 
       {tab === "Notowania" && (
         <>
+          {row && !row.type && <details className="rounded-xl border border-slate-700 px-3 py-1.5">
+            <summary className="flex cursor-pointer items-baseline justify-between gap-2 text-sm">› Miernik entuzjazmu
+              <span className={`tabular-nums ${tone(row.change_pct)}`}>{pct(row.change_pct)}</span>
+            </summary>
+            <CompanyEnthusiasm name={row.name} quote={row} prices={rows} />
+            <Link href={`/roadmapy/?t=${encodeURIComponent(t)}`} className="text-xs text-sky-300 underline">Roadmapa i reakcje na publikacje</Link>
+          </details>}
           <Card>
             <div className="mb-2 text-xs text-neutral-500">Interwał (jak gęste są punkty)</div>
             <div className="mb-3"><Pills items={[...INTRADAY, ...DAILY]} value={view.interval} on={(i) => set({ interval: i, range: isIntraday(i) ? "5D" : isIntraday(view.interval) ? "6M" : view.range })} /></div>

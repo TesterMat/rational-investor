@@ -1,0 +1,312 @@
+[
+  {
+    "id": "opus55",
+    "companies": [
+      "ANT"
+    ],
+    "category": "Modele",
+    "title": "Claude Opus 5.5",
+    "status": "released",
+    "announced": "2026-09-22",
+    "target": "",
+    "targetYear": null,
+    "source": "Anthropic",
+    "url": "https://www.anthropic.com/claude-opus-5-5",
+    "detail": "Pierwszy udostępniony model rodziny Claude 5.5.",
+    "watch": ""
+  },
+  {
+    "id": "sonnet55",
+    "companies": [
+      "ANT"
+    ],
+    "category": "Modele",
+    "title": "Claude Sonnet 5.5",
+    "status": "released",
+    "announced": "2026-09-28",
+    "target": "",
+    "targetYear": null,
+    "source": "Anthropic",
+    "url": "https://www.anthropic.com/claude-sonnet-5-5",
+    "detail": "Drugi udostępniony model rodziny 5.5.",
+    "watch": ""
+  },
+  {
+    "id": "haiku55",
+    "companies": [
+      "ANT"
+    ],
+    "category": "Modele",
+    "title": "Claude Haiku 5.5",
+    "status": "released",
+    "announced": "2026-10-07",
+    "target": "",
+    "targetYear": null,
+    "source": "Anthropic",
+    "url": "https://www.anthropic.com/claude-haiku-5-5",
+    "detail": "Najmniejszy model rodziny 5.5 trafił do Claude i do API. We wrześniu Anthropic zapowiedział go na kolejne tygodnie.",
+    "watch": ""
+  },
+  {
+    "id": "fable52",
+    "companies": [
+      "ANT"
+    ],
+    "category": "Modele",
+    "title": "Claude Fable 5.2 i Mythos 5.2",
+    "status": "released",
+    "announced": "2026-11-09",
+    "target": "",
+    "targetYear": null,
+    "source": "Anthropic",
+    "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+    "detail": "Anthropic ogłosił oba modele. Komunikat opisuje osobne zasady ich dostępności.",
+    "watch": ""
+  },
+  {
+    "id": "academy",
+    "companies": [
+      "ANT"
+    ],
+    "category": "Programy",
+    "title": "Claude Frontier Academy",
+    "status": "goal",
+    "announced": "2026-10-02",
+    "target": "Do końca 2027",
+    "targetYear": "2027",
+    "source": "Anthropic",
+    "url": "https://www.anthropic.com/news/claude-frontier-academy",
+    "detail": "Celem firmy jest wyszkolenie 10 tys. inżynierów. Anthropic podał, że pierwsze grupy już rozpoczęły program.",
+    "watch": "Opublikowana liczba przeszkolonych uczestników."
+  },
+  {
+    "id": "mhs-preview",
+    "companies": [
+      "ANT",
+      "ARM"
+    ],
+    "category": "Produkty",
+    "title": "Model Hardware Standard · testy badawcze",
+    "status": "preview",
+    "announced": "2026-12-16",
+    "target": "",
+    "targetYear": null,
+    "source": "Anthropic",
+    "url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+    "detail": "Partnerzy testują standard łączenia agentów AI z fizycznymi urządzeniami.",
+    "watch": ""
+  },
+  {
+    "id": "mhs-open",
+    "companies": [
+      "ANT",
+      "ARM"
+    ],
+    "category": "Produkty",
+    "title": "Model Hardware Standard · otwarcie kodu",
+    "status": "planned",
+    "announced": "2026-12-16",
+    "target": "Bez daty",
+    "targetYear": null,
+    "source": "Anthropic",
+    "url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+    "detail": "Anthropic, Arm i HHMI Janelia przygotowują publikację standardu jako open source.",
+    "watch": "Publiczne repozytorium i licencja."
+  },
+  {
+    "id": "mhs-update",
+    "companies": [
+      "ARM"
+    ],
+    "category": "Produkty",
+    "title": "Model Hardware Standard · kolejna aktualizacja",
+    "status": "planned",
+    "announced": "2026-12-16",
+    "target": "I połowa 2027",
+    "targetYear": "2027",
+    "source": "Arm Newsroom",
+    "url": "https://newsroom.arm.com/news/arm-anthropic-model-hardware-standard",
+    "detail": "Arm zapowiedział więcej informacji w pierwszej połowie 2027 roku.",
+    "watch": "Kolejny komunikat Arm o standardzie."
+  },
+  {
+    "id": "astra63",
+    "companies": [
+      "prywatna:OpenAI"
+    ],
+    "category": "Modele",
+    "title": "GPT‑6.3 Astra",
+    "status": "released",
+    "announced": "2026-12-11",
+    "target": "",
+    "targetYear": null,
+    "source": "OpenAI",
+    "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+    "detail": "OpenAI rozpoczęło wdrożenie w ChatGPT i udostępniło model w API.",
+    "watch": ""
+  },
+  {
+    "id": "astra62",
+    "companies": [
+      "prywatna:OpenAI"
+    ],
+    "category": "Modele",
+    "title": "GPT‑6.2 Astra i Sol",
+    "status": "released",
+    "announced": "2026-11-17",
+    "target": "",
+    "targetYear": null,
+    "source": "OpenAI",
+    "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+    "detail": "OpenAI ogłosiło dwa modele. Oba trafiły do API.",
+    "watch": ""
+  },
+  {
+    "id": "dots-plus",
+    "companies": [
+      "prywatna:OpenAI"
+    ],
+    "category": "Produkty",
+    "title": "Dots · rozszerzenie dostępności w ChatGPT",
+    "status": "released",
+    "announced": "2026-12-02",
+    "target": "",
+    "targetYear": null,
+    "source": "OpenAI",
+    "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/",
+    "detail": "OpenAI ogłosiło dostępność dla ChatGPT Plus na świecie oraz rozszerzenie na EOG, Wielką Brytanię i Szwajcarię.",
+    "watch": ""
+  },
+  {
+    "id": "sfdc-beta",
+    "companies": [
+      "prywatna:OpenAI",
+      "CRM"
+    ],
+    "category": "Produkty",
+    "title": "Salesforce w ChatGPT · rozszerzona integracja",
+    "status": "preview",
+    "announced": "2026-12-02",
+    "target": "",
+    "targetYear": null,
+    "source": "OpenAI",
+    "url": "https://openai.com/index/expanding-our-salesforce-partnership/",
+    "detail": "Rozszerzona wtyczka Salesforce jest dostępna w wersji beta. Zakres dostępu zależy od planu i ustawień.",
+    "watch": ""
+  },
+  {
+    "id": "tableau",
+    "companies": [
+      "prywatna:OpenAI",
+      "CRM"
+    ],
+    "category": "Produkty",
+    "title": "Nowe funkcje Tableau w ChatGPT",
+    "status": "planned",
+    "announced": "2026-12-02",
+    "target": "Bez daty",
+    "targetYear": null,
+    "source": "OpenAI",
+    "url": "https://openai.com/index/expanding-our-salesforce-partnership/",
+    "detail": "OpenAI zapowiedziało nowe funkcje istniejącej wtyczki Tableau.",
+    "watch": "Opis funkcji i informacja o dostępności."
+  },
+  {
+    "id": "kyber",
+    "companies": [
+      "NVDA"
+    ],
+    "category": "Infrastruktura",
+    "title": "Kyber Galaxy",
+    "status": "planned",
+    "announced": "2026-12-01",
+    "target": "2027",
+    "targetYear": "2027",
+    "source": "NVIDIA",
+    "url": "https://blogs.nvidia.com/blog/ian-buck-gtc-dc-26/",
+    "detail": "NVIDIA zapowiedziała na 2027 r. system obliczeniowy rozwijany ze SpaceX na bazie Vera Rubin NVL72.",
+    "watch": "Potwierdzenie dostępności od producenta."
+  },
+  {
+    "id": "lpddr",
+    "companies": [
+      "MU",
+      "AAPL"
+    ],
+    "category": "Infrastruktura",
+    "title": "Pamięć do modemów 5G Apple",
+    "status": "planned",
+    "announced": "2026-12-16",
+    "target": "2028",
+    "targetYear": "2028",
+    "source": "Micron Investor Relations",
+    "url": "https://investors.micron.com/news/press-release/2026/Micron-and-Apple-Expand-Partnership-with-American-made-Memory/default.aspx",
+    "detail": "Firmy ogłosiły porozumienia dotyczące prac nad pamięcią i zakupów. Według Microna produkcja ma ruszyć w 2028 r.",
+    "watch": "Komunikat o uruchomieniu produkcji w Manassas."
+  },
+  {
+    "id": "hbm",
+    "companies": [
+      "MU"
+    ],
+    "category": "Infrastruktura",
+    "title": "Pakowanie pamięci HBM w Marcy",
+    "status": "planned",
+    "announced": "2026-12-17",
+    "target": "2031",
+    "targetYear": "2031",
+    "source": "Micron Investor Relations",
+    "url": "https://investors.micron.com/news/press-release/2026/Micron-to-Invest-25-Billion-in-Marcy-New-York-for-its-First-U-S--Advanced-Packaging-Site-for-High-Bandwidth-Memory/default.aspx",
+    "detail": "Micron podał, że inwestycja w Nowym Jorku ma wspierać produkcję HBM od 2031 r.",
+    "watch": "Komunikat o rozpoczęciu operacji w zakładzie."
+  },
+  {
+    "id": "okta-xaa",
+    "companies": [
+      "OKTA"
+    ],
+    "category": "Produkty",
+    "title": "Cross App Access · nowe integracje agentów AI",
+    "status": "planned",
+    "announced": "2026-11-30",
+    "target": "Bez jednej daty",
+    "targetYear": null,
+    "source": "Okta",
+    "url": "https://www.okta.com/en-nl/blog/product-innovation/new-xaa-enabled-ai-agents-okta/",
+    "detail": "Okta zapowiedziała rozszerzenie integracji m.in. o Slackbot, Zoom i Glean.",
+    "watch": "Dostępność poszczególnych integracji w katalogu Okta."
+  },
+  {
+    "id": "cbf-robo",
+    "companies": [
+      "CBF.WA",
+      "marka:Shoper"
+    ],
+    "category": "Produkty",
+    "title": "robo_Folks · rozszerzenie na e-commerce",
+    "status": "released",
+    "announced": "2026-12-17",
+    "target": "",
+    "targetYear": null,
+    "source": "cyber_Folks Investors",
+    "url": "https://investors.cyberfolks.pl/aktualnosci/cyber_folks-wchodzi-do-europejskiej-ekstraklasy-technologicznej/",
+    "detail": "Spółka opisała dostępność asystenta m.in. w ekosystemach Shoper i PrestaShop.",
+    "watch": ""
+  },
+  {
+    "id": "cbf-2027",
+    "companies": [
+      "CBF.WA"
+    ],
+    "category": "Produkty",
+    "title": "Nowa premiera produktowa i integracja e-commerce",
+    "status": "planned",
+    "announced": "2026-12-17",
+    "target": "2027",
+    "targetYear": "2027",
+    "source": "cyber_Folks Investors",
+    "url": "https://investors.cyberfolks.pl/aktualnosci/cyber_folks-wchodzi-do-europejskiej-ekstraklasy-technologicznej/",
+    "detail": "Grupa zapowiedziała dalszą integrację produktów i premierę w 2027 r. Komunikat nie określa nazwy produktu ani dnia debiutu.",
+    "watch": "Komunikat z nazwą produktu, datą i zakresem udostępnienia."
+  }
+]
