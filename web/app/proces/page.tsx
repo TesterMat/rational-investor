@@ -3,15 +3,12 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CompanyEnthusiasm } from "@/components/market-enthusiasm";
-import { CompanyContext } from "@/components/company-facts";
 import { DecisionFilter } from "@/components/decision-filter";
 import { Page } from "@/components/ui";
 import roadmap from "@/lib/company-roadmap.json";
 import { useData, useStored } from "@/lib/data";
-import { addDays, shownDate, useTechRadar, warsawDay } from "@/lib/tech-radar";
-import { CashFlow } from "@/components/cash-flow";
-import { CompanyTerms } from "@/components/company-terms";
-import { TechChart } from "@/components/tech-chart";
+import { shownDate, useTechRadar } from "@/lib/tech-radar";
+import { ProcessFacts } from "@/components/process-facts";
 
 const steps = [
   ["Fakty", "Co nowego w spółce?"],
@@ -48,7 +45,6 @@ function Process() {
   };
   const path = (route: string) => `/${route}/?t=${encodeURIComponent(ticker)}`;
   const plans = roadmap.filter((row) => row.companies.includes(ticker)).sort((a, b) => b.announced.localeCompare(a.announced));
-  const today = warsawDay();
 
   return <Page title="Proces inwestora">
     <div className={`${frame} space-y-2`}>
@@ -73,12 +69,8 @@ function Process() {
     <section className={`${frame} space-y-2`} aria-labelledby="process-step">
       <h2 id="process-step" className="text-base font-semibold">{steps[step][1]}</h2>
       {step === 0 && <>
-        <CompanyContext key={ticker} ticker={ticker} quote={quote} records={tech?.records || []} embedded />
-        <CompanyTerms ticker={ticker} />
-        {quote ? <TechChart key={ticker} ticker={ticker} name={`${name} · kurs z 90 dni`} from={addDays(today, -90)} to={today} />
-          : <p className="text-sm text-slate-300">Brak notowań tej spółki w zebranych danych.</p>}
-        {tech && <CashFlow focus={ticker} companies={companies} relationships={tech.relationships} applications={tech.applications}
-          onFocus={(id) => selectStep(id, 0)} />}
+        {tech ? <ProcessFacts key={ticker} ticker={ticker} companies={companies} records={tech.records} relationships={tech.relationships}
+          applications={tech.applications} quoted={new Set(prices.map((row) => row.ticker))} /> : <p className="text-sm text-slate-300">Ładowanie faktów…</p>}
         <div className="flex flex-wrap gap-3"><Link className={link} href={path("publikacje")}>Wszystkie publikacje spółki</Link>
           <Link className={link} href={path("powiazania")}>Powiązania</Link>
           <Link className={link} href={`/zastosowania/?t=${encodeURIComponent(ticker)}`}>Gdzie trafia technologia</Link>

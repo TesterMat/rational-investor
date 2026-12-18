@@ -12,7 +12,7 @@ import { CompanyNetwork } from "@/components/company-network";
 import { TechTrade, tradeCalendar } from "@/components/tech-trade";
 import { TechMap, continentOf } from "@/components/tech-map";
 import { termIcs, type Application, type TechSource } from "@/lib/techradar";
-import { CashFlow } from "@/components/cash-flow";
+import { FlowWithCharts } from "@/components/cash-flow";
 import { TechChart } from "@/components/tech-chart";
 import { num, pct, tone, useData, type WorldRow } from "@/lib/data";
 import {
@@ -468,7 +468,7 @@ function RelationshipMap({ rows, companies, records, ticker, applications }: {
       <summary className="cursor-pointer text-sm font-medium">Mapa powiązań</summary>
       <CompanyNetwork focus={graphFocus} rows={shown} companies={companies} onFocus={selectCompany} />
     </details>}
-    {graphFocus && <CashFlow focus={graphFocus} companies={companies} relationships={rows} applications={applications} onFocus={selectCompany} />}
+    {graphFocus && <FlowWithCharts key={graphFocus} focus={graphFocus} companies={companies} relationships={rows} applications={applications} records={records} />}
     {shown.length > 0 ? <div className={`${panel} divide-y divide-slate-700/70`} aria-label="Udokumentowane powiązania">
       {shown.map((row) => <details key={row.id} className="px-3 py-2">
         <summary className="cursor-pointer rounded-sm text-sm font-medium hover:text-sky-200">

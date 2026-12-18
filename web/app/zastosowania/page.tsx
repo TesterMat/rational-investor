@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
-import { CashFlow } from "@/components/cash-flow";
+import { FlowWithCharts } from "@/components/cash-flow";
 import { Card, Details, Page, Src } from "@/components/ui";
 import { plDay, useTechRadar, type Application } from "@/lib/techradar";
 import type { Relationship } from "@/lib/tech-radar";
@@ -83,8 +83,8 @@ export default function Applications() {
         </label>
       </div>}
       {data && !scoped.length && <p className="text-sm text-neutral-300">Brak zweryfikowanych danych dla tego wyboru.</p>}
-      {supplier && data && <CashFlow focus={supplier} companies={companies} relationships={(data.relationships || []) as Relationship[]}
-        applications={all} onFocus={(id) => go("", id, "")} />}
+      {supplier && data && <FlowWithCharts key={supplier} focus={supplier} companies={companies} relationships={(data.relationships || []) as Relationship[]}
+        applications={all} />}
       {scoped.length > 0 && <>
         <div className="flex flex-wrap gap-1.5" aria-label="Branże odbiorców">
           <button type="button" aria-pressed={!industry} onClick={() => go("", supplier, sector)} className={`${chip} border-neutral-700`}>Wszystkie branże · {scoped.length}</button>

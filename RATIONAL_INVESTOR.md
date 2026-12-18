@@ -331,3 +331,17 @@ Mapa dostawca → branża → odbiorca: kto poza branżą technologiczną używa
 Przy każdej spółce z katalogu w mapie „Przepływ pieniędzy” jest przycisk „+ Raport”. Dodaje on spółkę do listy pod mapą:
 opis działalności (`web/lib/company-profiles.json`, ogólny opis redakcyjny), kurs, wykres z 90 dni, ostatnie fakty i terminy.
 Raporty układają się jeden pod drugim, lista jest zapisana tylko w przeglądarce. Raport nie zawiera ocen ani zaleceń.
+
+## Od newsa do wykresów (krok „Fakty”)
+
+- Krok „Fakty” w Procesie ma zakładki: Wydarzenia, Roadmapa, Mapa powiązań, Kalendarz. Każda lista to krótka tabela
+  z rozwijanym szczegółem; pod zakładkami zawsze jest wspólny panel „Porównaj wykresy”.
+- Jeden wzorzec „+ Wykres” / „✓ Na wykresie” (`ChartButton`) w faktach, na mapie i na liście „Spółki do porównania”.
+  Stan jest wspólny i deduplikowany po tickerze; najwyżej 4 wykresy naraz, spółka główna zawsze na górze.
+- `web/components/compare-charts.tsx`: wspólny kalendarz dat (dni bez sesji zostają puste, bez przedłużania linii),
+  kursor zsynchronizowany po dacie, zakresy „Wokół daty” (10 dni przed i do 10 po), „30 dni”, „90 dni”,
+  tryb „Zmiana %” ze wspólną skalą albo „Pokaż ceny” w walucie lokalnej, znacznik daty publikacji lub terminu.
+- `web/components/cash-flow.tsx`: mapa z zakładkami Przepływ pieniędzy (strzałki), Współpraca (linie bez strzałek),
+  Rozmowy (linie przerywane, tylko doniesienia). Szczegół węzła pod mapą; brak kwoty to „Kwota nieujawniona”.
+- Poza Procesem (Powiązania, Zastosowania) mapa ma ten sam panel wykresów pod spodem (`FlowWithCharts`).
+- Karta „+ Raport” została zastąpiona tym wzorcem; opis działalności jest jedną linią „O spółce” na górze Faktów.
