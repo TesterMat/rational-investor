@@ -209,3 +209,23 @@ def test_curated_agenda_preserves_distinct_dates_and_attributes_press_items(tmp_
     assert financing["publishedAt"] == "2026-12-16" and financing["scheduledAt"] is None
     assert {e["id"] for e in financing["entities"]} == {"ANT", "NVDA"}
     assert next(r for r in anth if r["status"] == "data z kalendarza sesji")["scheduledAt"] == "2026-12-18"
+
+
+def test_focus_reads_confirmed_agreements_and_labels_talks(tmp_path, monkeypatch):
+    catalog = {**CAT, "ARM": {"name": "Arm Holdings", "sector": "Półprzewodniki"}}
+    monkeypatch.setattr(tr, "catalog", lambda: catalog)
+    arm = {**MICRON, "id": "arm", "entities": ["ARM"]}
+    rows = [
+        entry("Arm and Anthropic sign hardware agreement", "https://ir/agreement"),
+        entry("Arm in talks with Nvidia on chip financing", "https://ir/talks"),
+        entry("Arm denies it signed an agreement with Nvidia", "https://ir/denial"),
+        entry("Interview with the head of engineering", "https://ir/interview"),
+    ]
+    doc = run(tmp_path, {}, [arm], {"https://ir/rss": rows})
+    by_url = {row["sourceRefs"][0]["url"]: row for row in doc["records"]}
+    signed, talks = by_url[rows[0]["link"]], by_url[rows[1]["link"]]
+    assert signed["focusKind"] == "agreement"
+    assert {e["id"] for e in signed["entities"]} == {"ARM", "ANT"}
+    assert talks["focusKind"] == "talks"
+    assert by_url[rows[2]["link"]]["focusKind"] == ""
+    assert by_url[rows[3]["link"]]["focusKind"] == "statement"

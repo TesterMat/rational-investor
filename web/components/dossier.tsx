@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CompanyTerms } from "@/components/company-terms";
 import { Badge, Card, NoData, Src } from "@/components/ui";
 import { num, pct, plTime, tone, type Data } from "@/lib/data";
 import { deviationText, userValue } from "@/lib/verdict";
@@ -19,11 +20,9 @@ export function Dossier({ data }: { data: Data | null }) {
   const q = data?.quotes?.[ticker];
   const b = data?.briefings?.find((x) => x.content?.obserwowane_spolki?.some((s) => s.ticker === ticker && s.argumenty_za));
   const s = b?.content?.obserwowane_spolki.find((x) => x.ticker === ticker);
-  const now = new Date().toISOString();
-  const events = (data?.calendar || []).filter((e) => e.date >= now && (e.ticker === ticker || e.title.includes(ticker) || ["fomc", "cpi", "jobs"].includes(e.type))).slice(0, 5);
   const dev = value && q?.price ? q.price / value - 1 : null;
   return (
-    <Card title="Karta decyzji" right={<select value={ticker} onChange={(e) => setT(e.target.value)} className="!w-auto">{companies.map((x) => <option key={x.ticker}>{x.ticker}</option>)}</select>}>
+    <Card title="Karta decyzji" right={<select aria-label="Spółka na karcie decyzji" value={ticker} onChange={(e) => setT(e.target.value)} className="!w-auto">{[...companies].sort((a, b) => a.name.localeCompare(b.name, "pl")).map((x) => <option value={x.ticker} key={x.ticker}>{x.name} ({x.ticker})</option>)}</select>}>
       <p className="mb-3 text-xs text-neutral-400">Czy obecne fakty uzasadniają rozważenie inwestycji w {c.name}? Karta zbiera dowody – decyzja należy do Ciebie.</p>
       <div className="grid grid-cols-2 gap-3 text-sm tabular-nums">
         <div><div className="text-xs text-neutral-500">Cena</div>{num(q?.price)} <span className={tone(q?.change_pct)}>{pct(q?.change_pct, 1)}</span>
@@ -45,16 +44,13 @@ export function Dossier({ data }: { data: Data | null }) {
             {s.brakujace_dane && <div className="text-amber-300">Brakuje: {s.brakujace_dane}</div>}</div>
         </div>
       ) : <p className="mt-4 text-sm text-neutral-500">Brak zweryfikowanych danych: argumenty za i przeciw pojawią się po najbliższej odprawie z analizą AI. Na żądanie: napisz do bota /decyzja {ticker}.</p>}
-      <div className="mt-4 text-sm">
-        <div className="text-xs text-neutral-500">Nadchodzące wydarzenia</div>
-        {events.length ? <ul>{events.map((e, i) => <li key={i}>{plTime(e.date)} – {e.title}{!e.confirmed && <span className="text-amber-400"> (niepotwierdzone)</span>}</li>)}</ul> : <span className="text-neutral-500">brak w kalendarzu</span>}
-      </div>
+      <div className="mt-4"><CompanyTerms ticker={ticker} /></div>
       <div className="mt-3 text-sm">
         <div className="text-xs text-neutral-500">Dokumenty źródłowe (SEC)</div>
         {c.identity.filings?.length ? <ul>{c.identity.filings.slice(0, 4).map((f, i) => <li key={i}><a className="text-sky-400 underline" href={f.url} target="_blank" rel="noreferrer">{f.date} · {f.form}</a> <span className="text-neutral-500">{f.opis}</span></li>)}</ul> : <span className="text-neutral-500">brak</span>}
       </div>
       <p className="mt-3 flex flex-wrap gap-x-4 text-sm">
-        <Link className="text-sky-400" href={`/?w=publikacje&p=${ticker}`}>Publikacje spółki →</Link>
+        <Link className="text-sky-400" href={`/publikacje/?t=${encodeURIComponent(ticker)}`}>Publikacje spółki →</Link>
         <Link className="text-sky-400" href={`/wykres/?t=${ticker}`}>Wykres →</Link>
         <Link className="text-sky-400" href={`/wycena/?t=${ticker}`}>Wycena i scenariusze →</Link>
         <Link className="text-sky-400" href="/portfel/">Scenariusze strat w portfelu →</Link>

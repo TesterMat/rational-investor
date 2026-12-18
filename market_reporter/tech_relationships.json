@@ -1,6 +1,55 @@
 {
   "relationships": [
     {
+      "id": "cyberfolks-shoper-2026",
+      "from": "CBF.WA",
+      "to": "marka:Shoper",
+      "label": "cyber_Folks i Shoper — wpis połączenia do KRS",
+      "type": "Połączenie",
+      "status": "Zarejestrowane połączenie",
+      "detail": "Spółka podała, że połączenie z Shoper S.A. wpisano do KRS 1 września 2026 r. Shoper działa w grupie cyber_Folks.",
+      "date": "2026-09-01",
+      "source": "cyber_Folks · raport 26/2026",
+      "url": "https://investors.cyberfolks.pl/raporty/raport-biezacy-26-2026/"
+    },
+    {
+      "id": "okta-aws-2026",
+      "from": "OKTA",
+      "to": "AMZN",
+      "label": "Okta i AWS rozszerzają współpracę przy zabezpieczaniu agentów AI",
+      "type": "Partnerstwo",
+      "status": "Ogłoszone rozszerzenie umowy",
+      "detail": "Okta opisała rozszerzenie wieloletniej umowy z Amazon Web Services. Obejmuje ona współpracę produktową i wspólną sprzedaż.",
+      "date": "2026-11-05",
+      "source": "Okta Newsroom",
+      "url": "https://www.okta.com/newsroom/press-releases/okta-expands-collaboration-with-aws-with-multi-year-commitment-to-advance-agentic-ai-security/"
+    },
+    {
+      "id": "fanuc-nvidia-2026",
+      "from": "6954.T",
+      "to": "NVDA",
+      "label": "FANUC i Nvidia współpracują przy robotyce przemysłowej",
+      "type": "Partnerstwo",
+      "status": "Ogłoszona współpraca",
+      "detail": "FANUC opisał wykorzystanie technologii obliczeniowych i symulacyjnych Nvidia w robotach przemysłowych oraz oprogramowaniu ROBOGUIDE.",
+      "date": "2026-03-16",
+      "source": "FANUC America",
+      "url": "https://www.fanucamerica.com/press-releases/fanuc-accelerates-physical-ai-in-industrial-robotics-leveraging-nvidia-technologies"
+    },
+    {
+      "id": "arm-anthropic-mhs",
+      "topics": ["Robotyka"],
+      "from": "ARM",
+      "to": "ANT",
+      "label": "Arm i Anthropic współtworzą Model Hardware Standard",
+      "type": "Współpraca techniczna",
+      "status": "Ogłoszona współpraca",
+      "detail": "Arm, Anthropic i HHMI Janelia Research Campus rozwijają standard MHS do łączenia agentów AI z fizycznymi urządzeniami, w tym z czujnikami i robotami. Standard jest w fazie testów badawczych.",
+      "date": "2026-12-16",
+      "source": "Arm Newsroom",
+      "url": "https://newsroom.arm.com/news/arm-anthropic-model-hardware-standard"
+    },
+    {
       "id": "micron-apple-memory-2026",
       "from": "MU",
       "to": "AAPL",
@@ -33,8 +82,8 @@
       "status": "Umowa opisana w prospekcie",
       "detail": "Prospekt Anthropic opisuje umowę sprzętową podpisaną w lipcu 2026 r. Początkowa transza ma dotyczyć systemów AMD Helios kupowanych od zatwierdzonych producentów lub dostępnych przez usługodawców, z warunkami wskazanymi w prospekcie.",
       "date": "2026-07",
-      "source": "Anthropic · prospekt, s. 192",
-      "url": "https://ipo.anthropic.com/documents/us/prospectus.pdf#page=192"
+      "source": "Anthropic · prospekt, 424B4",
+      "url": "https://s2.q4cdn.com/500980920/files/doc_downloads/Anthropic-PBC-424B4.pdf#page=191"
     },
     {
       "id": "anthropic-aws-compute-2026",

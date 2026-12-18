@@ -10,7 +10,7 @@ import logging
 import time
 import urllib.parse
 
-from . import charlie, config, outbox, volatility, webpush, whatsapp, world
+from . import charlie, config, intraday as intraday_data, outbox, volatility, webpush, whatsapp, world
 
 log = logging.getLogger(__name__)
 # interwał -> (interwał Yahoo, okres); Yahoo udostępnia dane minutowe tylko z ostatnich dni
@@ -35,7 +35,7 @@ def known_tickers() -> set[str]:
     return {t for g in config.TICKERS.values() for t in g} | world.tickers()
 
 
-def fetch_bars(ticker: str, interval: str, prepost: bool = False) -> list[list]:
+def fetch_bars(ticker: str, interval: str, prepost: bool = True) -> list[list]:
     import yfinance as yf
 
     yf_interval, period = INTRADAY[interval]
@@ -54,13 +54,16 @@ def bars(ticker: str, interval: str, fetcher=fetch_bars, now=time.time) -> tuple
     hit = _cache.get(key)
     if hit and now() - hit[0] < CACHE_SECONDS:
         return 200, hit[1]
+    overnight, coverage = intraday_data.overnight_bars(ticker, interval)
     try:
         candles = fetcher(ticker, interval)
     except Exception as exc:
         log.warning("Dane śróddzienne %s %s: %s", ticker, interval, exc)
-        return 502, {"error": "Brak zweryfikowanych danych: dostawca nie odpowiedział."}
+        if not overnight:
+            return 502, {"error": "Brak zweryfikowanych danych: dostawca nie odpowiedział."}
+        candles = []
     doc = {"ticker": ticker, "interval": interval, "currency": world.currency(ticker),
-           "source": "Yahoo Finance (dane opóźnione)", "candles": candles}
+           "source": intraday_data.SOURCE if candles else "Blue Ocean ATS przez Alpaca (dane opóźnione)", "candles": intraday_data.merge_bars(candles, overnight), "overnight": coverage}
     _cache[key] = (now(), doc)
     return 200, doc
 

@@ -1,11 +1,12 @@
 "use client";
 import { useJson } from "@/lib/data";
-import type { Relationship, TechCompany } from "@/lib/tech-radar";
+import type { FocusKind, Relationship, TechCompany } from "@/lib/tech-radar";
 
 export type SourceRef = { publisher: string; document: string; url: string; role: string; access: string; checkedAt: string };
 export type TechRecord = {
   id: string; kind: string; title: string; summary: string;
   entities: { id: string; name: string; basis: string }[]; topics: { name: string; basis: string }[];
+  focusKind?: FocusKind | "" | null;
   publishedAt: string | null; scheduledAt: string | null; status: string; period: string | null;
   sourceRefs: SourceRef[]; relatedIds: string[]; primaryId: string | null; updatedAt: string;
   history: { at: string; field: string; was: string | null }[];

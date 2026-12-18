@@ -8,10 +8,10 @@ on:
       - "market_reporter/**"
       - ".github/workflows/rational-investor.yml"
   schedule:
-    # Co 15 min w dni robocze, 05-22 UTC (= ok. 06:00-24:00 czasu PL). Skrypt sam pilnuje:
-    # skanera (alerty), odpraw o 08:00, 13:00, 15:15, 16:00, 22:15 czasu PL (dni sesyjne NYSE)
-    # i eksportu danych do aplikacji. GitHub może opóźniać uruchomienia o kilka-kilkanaście minut.
-    - cron: "*/15 5-22 * * 1-5"
+    # Cykl rynkowy w dni robocze, rejestr technologii także nocą i w weekendy.
+    - cron: "2,17,32,47 5-22 * * 1-5"
+    - cron: "2,17,32,47 0-4,23 * * 1-5"
+    - cron: "2,17,32,47 * * * 0,6"
   workflow_dispatch:
     inputs:
       briefing:
@@ -60,6 +60,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          ALPACA_OVERNIGHT_KEY_ID: ${{ secrets.ALPACA_OVERNIGHT_KEY_ID }}
+          ALPACA_OVERNIGHT_SECRET_KEY: ${{ secrets.ALPACA_OVERNIGHT_SECRET_KEY }}
           ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
           ALERT_MIN_CONFIDENCE: ${{ vars.ALERT_MIN_CONFIDENCE || '60' }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -82,7 +84,12 @@ jobs:
           PUBLIC_EXPORT: "1"   # strona jest publiczna: bez kwot z planu kupna
           BRIEFING: ${{ inputs.briefing }}
           FORCE_SCAN: ${{ inputs.force_scan }}
+          TECH_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule != '2,17,32,47 5-22 * * 1-5' }}
         run: |
+          if [ "$TECH_ONLY" = "true" ] && [ -s site_data/data/latest.json ] && [ -s state/cycle_state.json ]; then
+            python -m market_reporter --mode tech-radar --data site_data/data/latest.json
+            exit 0
+          fi
           ARGS="--mode cycle --data site_data/data/latest.json"
           if [ -n "$BRIEFING" ] && [ "$BRIEFING" != "brak" ]; then ARGS="$ARGS --briefing $BRIEFING"; fi
           if [ "$FORCE_SCAN" = "true" ]; then ARGS="$ARGS --force"; fi

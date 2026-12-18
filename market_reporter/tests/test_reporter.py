@@ -870,3 +870,30 @@ def test_alpha_vantage_ipo_calendar():
     assert "18-21 USD" in ev[0]["note"] and not ev[0]["confirmed"]
     with pytest.raises(ValueError):
         ce.parse_av_ipos('{"Information": "limit"}')
+
+
+def test_anthropic_intraday_includes_overnight_without_duplicate_bars(tmp_path, monkeypatch):
+    import json
+    from urllib.parse import parse_qs, urlsplit
+    from market_reporter import intraday
+
+    monkeypatch.setenv("ALPACA_OVERNIGHT_KEY_ID", "test-id")
+    monkeypatch.setenv("ALPACA_OVERNIGHT_SECRET_KEY", "test-secret")
+    now = datetime(2026, 12, 18, 8, tzinfo=timezone.utc)
+
+    def fake_boats(url, headers):
+        params = parse_qs(urlsplit(url).query)
+        assert params["symbols"] == ["ANT"] and params["feed"] == ["boats"]
+        assert datetime.fromisoformat(params["end"][0]) < now
+        bar = {"o": 100, "h": 102, "l": 98, "c": 101, "v": 11}
+        return {"bars": {"ANT": [{**bar, "t": "2026-12-18T02:30:00Z"}, {**bar, "t": "2026-12-17T22:30:00Z"}]}}
+
+    overnight, coverage = intraday.overnight_bars("ANT", "5m", now, get=fake_boats)
+    assert coverage == "available" and len(overnight) == 1
+    timestamp = overnight[0][0]
+    yahoo = [[timestamp - 3600, 100, 103, 99, 102, 20], [timestamp, 100, 100, 100, 100, 0]]
+    assert intraday.update(now, {}, tmp_path, ["ANT"], lambda _: {"ANT": {"5m": yahoo}},
+                           overnight_fetcher=lambda *_: (overnight, coverage)) == 1
+    doc = json.loads((tmp_path / "ANT.json").read_text())
+    assert doc["bars"]["5m"] == [yahoo[0], overnight[0]]
+    assert doc["overnight"]["5m"] == "available"
