@@ -48,7 +48,8 @@
     "company": "MU",
     "also": [
       "AAPL"
-    ]
+    ],
+    "focus_kind": "agreement"
   },
   {
     "kind": "news",
@@ -130,7 +131,8 @@
     ],
     "media_report": true,
     "status": "doniesienie o rozmowach",
-    "detail": "Bloomberg, powołując się na osoby znające sprawę, opisał rozmowy o finansowaniu zakupu chipów Nvidia na ok. 17 mld USD. Wśród rozmówców wymienił Apollo, Goldman Sachs i Blackstone. Na dzień publikacji brak oficjalnego komunikatu stron o podpisaniu umowy."
+    "detail": "Bloomberg, powołując się na osoby znające sprawę, opisał rozmowy o finansowaniu zakupu chipów Nvidia na ok. 17 mld USD. Wśród rozmówców wymienił Apollo, Goldman Sachs i Blackstone. Na dzień publikacji brak oficjalnego komunikatu stron o podpisaniu umowy.",
+    "focus_kind": "talks"
   },
   {
     "kind": "event",
@@ -158,5 +160,58 @@
     "event_key": "lock-up-48",
     "status": "termin z prospektu",
     "detail": "Zgodnie z prospektem kolejna grupa do 303 mln akcji (174 mln klasy A i 129 mln klasy N) może od tego dnia zostać sprzedana przez objętych tym zapisem akcjonariuszy."
+  },
+  {
+    "kind": "news",
+    "title": "Arm i Anthropic współtworzą standard sprzętowy dla AI",
+    "sector": "Robotyka",
+    "source": "Arm Newsroom",
+    "url": "https://newsroom.arm.com/news/arm-anthropic-model-hardware-standard",
+    "published_at": "2026-12-16",
+    "company": "ARM",
+    "also": [
+      "ANT"
+    ],
+    "focus_kind": "relationship",
+    "detail": "Arm, Anthropic i HHMI Janelia Research Campus rozwijają standard MHS do łączenia agentów AI z fizycznymi urządzeniami, w tym z czujnikami i robotami. Standard jest w fazie testów badawczych.",
+    "references": [
+      {
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/news/model-hardware-standard-arm"
+      }
+    ]
+  },
+  {
+    "kind": "news",
+    "title": "Vince Jesaitis z Arm o projektowaniu chipów dla AI",
+    "source": "Arm Newsroom",
+    "url": "https://newsroom.arm.com/blog/sovereign-ai-chip-design",
+    "published_at": "2026-12-17",
+    "company": "ARM",
+    "focus_kind": "statement",
+    "detail": "Szef relacji Arm z administracją pisze o projektowaniu chipów na miejscu, zależnościach w łańcuchu dostaw i współpracy z dostawcami zagranicznymi."
+  },
+  {
+    "kind": "company",
+    "title": "Okta — wyniki za III kwartał roku finansowego 2027",
+    "source": "Okta Investor Relations",
+    "url": "https://ir.okta.com/news-and-events/news-releases/news-details/2026/Okta-Announces-Third-Quarter-Fiscal-Year-2027-Financial-Results/default.aspx",
+    "published_at": "2026-12-01",
+    "company": "OKTA",
+    "focus_kind": "report",
+    "detail": "Okta opublikowała wyniki za kwartał zakończony 31 października wraz z komentarzem zarządu."
+  },
+  {
+    "kind": "news",
+    "title": "cyber_Folks — robo_Folks w Shoperze, PrestaShop i Syliusie",
+    "source": "cyber_Folks Investors",
+    "url": "https://investors.cyberfolks.pl/aktualnosci/grupa-cyber_folks-wprowadza-robo_folksa-do-e-commerce/",
+    "published_at": "2026-12-17",
+    "company": "CBF.WA",
+    "also": [
+      "marka:Shoper"
+    ],
+    "focus_kind": "relationship",
+    "detail": "Grupa zaprezentowała asystenta dla sklepów internetowych. Podała, że działa z platformami Shoper, PrestaShop i Sylius."
   }
 ]

@@ -16,8 +16,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import (analysis, config, cycle, daemon, live, market, news, notify, outbox, quiet, report, scanner, telegram_bot,
-               webpush, whatsapp)
+from . import (analysis, config, cycle, daemon, intraday, live, market, news, notify, outbox, quiet, report, scanner, telegram_bot,
+               techradar, webpush, whatsapp)
 
 log = logging.getLogger("market_reporter")
 DEFAULT_DATA = "site_data/data/latest.json"
@@ -149,7 +149,7 @@ def run_daemon_mode(args) -> int:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Raporty: Anthropic + rynek USA + stopy")
-    p.add_argument("--mode", default="auto", choices=["auto", "premarket", "intraday", "close", "scan", "cycle", "daemon"])
+    p.add_argument("--mode", default="auto", choices=["auto", "premarket", "intraday", "close", "scan", "cycle", "tech-radar", "daemon"])
     p.add_argument("--interval", type=int, default=10, help="tryb daemon: co ile minut skanować")
     p.add_argument("--serve", type=int, default=0, help="tryb daemon: port lokalnego panelu (np. 8765)")
     p.add_argument("--max-cycles", type=int, default=None, help=argparse.SUPPRESS)
@@ -171,6 +171,14 @@ def main(argv=None) -> int:
     now = datetime.now(timezone.utc)
     if args.mode == "cycle":
         return run_cycle_mode(now, args)
+    if args.mode == "tech-radar":
+        state_path = Path(args.state).with_name("cycle_state.json")
+        state = report.load_state(state_path)
+        data_dir = Path(args.data).parent
+        techradar.update(now, state, data_dir / "tech-radar.json", force=True)
+        intraday.update(now, state, data_dir / "intraday", [intraday.OVERNIGHT_SYMBOL], clock_key="overnight_chart_updated")
+        report.save_state(state_path, state)
+        return 0
     if args.mode == "scan":
         return run_scan_mode(now, args)
     mode = auto_mode(now) if args.mode == "auto" else args.mode

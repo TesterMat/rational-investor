@@ -32,7 +32,7 @@ export function CompanyNetwork({ focus, rows, companies, onFocus }: {
         <rect x={center - 46} y={mid - 24} width="260" height="48" rx="12" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="2" />
         <text x={center + 84} y={mid + 7} textAnchor="middle" fill="#f1f5f9" fontSize="22" fontWeight="650">{name(focus)}</text>
       </svg>
-      <p className="px-2 text-xs text-slate-300">Linia oznacza wspólne wystąpienie w udokumentowanej relacji. Kierunek i rodzaj współpracy są na kartach poniżej.</p>
+      <p className="px-2 text-xs text-slate-300">Linia oznacza wspólne wystąpienie w udokumentowanej relacji. Kierunek i rodzaj współpracy są w wierszach poniżej.</p>
     </section>
   );
 }

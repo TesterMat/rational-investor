@@ -1,6 +1,7 @@
 import { useTechRadar as useRegistry } from "@/lib/techradar";
 
 export type TechCompany = { name: string; sector: string; country?: string; region?: string; observed: boolean };
+export type FocusKind = "agreement" | "relationship" | "talks" | "statement" | "report" | "regulation";
 export type PublicationKind = "news" | "company" | "industry" | "bank" | "event";
 export type Publication = {
   id: string;
@@ -8,6 +9,7 @@ export type Publication = {
   title: string;
   url: string;
   source: string;
+  focus_kind?: FocusKind;
   references?: { source: string; url: string }[];
   published_at: string | null;
   scheduled_at: string | null;
@@ -23,6 +25,7 @@ export type Relationship = {
   from: string;
   to: string;
   also?: string[];
+  topics?: string[];
   label: string;
   type: string;
   status: string;
@@ -59,6 +62,7 @@ export function useTechRadar() {
         published_at: item.publishedAt,
         scheduled_at: item.scheduledAt,
         status: item.status,
+        focus_kind: item.focusKind || undefined,
         companies: item.entities.map((entity) => entity.id),
         sectors: item.topics.map((topic) => topic.name),
         detail: item.summary,

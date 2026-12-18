@@ -2,6 +2,13 @@
  "_opis": "Spółki technologiczne i fundusze ETF do widoku 'Świat'. Symbole w formacie Yahoo Finance (końcówka = giełda). Ceny w walucie lokalnej. Listę możesz dowolnie zmieniać; symbol bez danych jest pomijany i wypisywany w panelu. 'type': 'etf' oznacza fundusz.",
  "companies": [
  {
+  "ticker": "CBF.WA",
+  "name": "cyber_Folks",
+  "country": "Polska",
+  "region": "Europa",
+  "sector": "Internet i e-handel"
+ },
+ {
   "ticker": "ISRG",
   "name": "Intuitive Surgical",
   "country": "USA",

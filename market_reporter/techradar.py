@@ -3,9 +3,8 @@
 Zasada: aplikacja pokazuje CO opublikowano, KTO i KIEDY to podał oraz GDZIE jest oryginał.
 Bez wycen, ocen, prognoz i rekomendacji - wnioski wyciąga użytkownik. Nie wymaga modelu AI.
 
-Do rejestru trafiają wyłącznie materiały samego wydawcy (jego kanał komunikatów, dokument w SEC).
-Nagłówki z agregatorów prasowych nie są tu faktami i zostają w dotychczasowym Radarze.
-Terminy powstają tylko z ogłoszenia wydawcy; szacunki agregatorów i reguły zwyczajowe ich nie tworzą.
+Kanały źródłowe są uzupełniane zweryfikowanymi wpisami redakcyjnymi ze wskazaniem wydawcy.
+Doniesienia prasowe mają własny status, a daty z dokumentów lub kalendarzy wskazują podstawę.
 """
 from __future__ import annotations
 
@@ -24,16 +23,16 @@ from . import config, world
 
 log = logging.getLogger(__name__)
 SCHEMA = 1
-EXPORT_REVISION = 5
+EXPORT_REVISION = 6
 CONFIG = Path(__file__).parent / "techradar_sources.json"
-REFRESH = timedelta(minutes=25)
+REFRESH = timedelta(minutes=14)
 KEEP_DAYS = 90
 UA = {"User-Agent": "RationalInvestor/1.0 (RSS reader)"}
 NY = ZoneInfo("America/New_York")
 
 # Jedyny zestaw pól dopuszczony do publicznego pliku (reszta jest odrzucana przy eksporcie).
 FIELDS = ("id", "kind", "title", "summary", "entities", "topics", "publishedAt", "scheduledAt", "status",
-          "period", "sourceRefs", "relatedIds", "primaryId", "updatedAt", "history")
+          "period", "sourceRefs", "relatedIds", "primaryId", "updatedAt", "history", "focusKind")
 REF_FIELDS = ("publisher", "document", "url", "role", "access", "checkedAt")
 KINDS = {"komunikat": "Komunikat spółki", "blog": "Blog spółki", "dokument": "Dokument regulatora",
          "raport_branzowy": "Raport branżowy", "research": "Research banku", "podcast": "Podcast",
@@ -62,6 +61,41 @@ PERIOD = re.compile(r"\b((?:first|second|third|fourth|Q[1-4])[- ](?:quarter)?(?:
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
 
+FOCUS_TALKS = re.compile(r"\b(in talks|in discussions|negotiat\w*|non.binding|letter of intent|proposed|rozmow\w*|negocjac\w*)\b", re.I)
+FOCUS_AGREEMENT = re.compile(
+    r"\b(?:signs?|signed|enter(?:s|ed)? into|announc(?:e|es|ed)|execut(?:e|es|ed)|award(?:s|ed)?)\b[^.!?]{0,80}"
+    r"\b(?:agreements?|contracts?)\b|\b(?:ogłasza(?:ją|jące)?|podpis\w*)\b[^.!?]{0,80}\b(?:umow\w*|kontrakt\w*)\b", re.I)
+FOCUS_PARTNERSHIP = re.compile(
+    r"\b(?:partners? with|joins? forces|collaborat\w* with|co-develop\w*|strategic partnership|"
+    r"współprac\w*|partnerstw\w*)\b", re.I)
+FOCUS_STATEMENT = re.compile(r"\b(?:joint statement|interview with|fireside chat|wywiad|wypowiedź|oświadczenie)\b", re.I)
+
+
+def focus_kind(row: dict) -> str:
+    if row["kind"] == "termin":
+        return ""
+    if row.get("focusKind"):
+        return row["focusKind"]
+    title = row["title"]
+    if CLAIMS.search(title):
+        return ""
+    if FOCUS_TALKS.search(title):
+        return "talks" if re.search(r"\b(deal|agreement|funding|financing|contract|umow\w*|finansowa\w*)\b", title, re.I) else ""
+    if re.search(r"\b(cancel\w*|den(?:y|ies|ied)|terminat\w*|rumou?r\w*|could|might|risks?)\b", title, re.I):
+        return ""
+    if FOCUS_AGREEMENT.search(title):
+        return "agreement" if row["sourceRefs"][0]["role"] == "oryginał" else "talks"
+    if FOCUS_PARTNERSHIP.search(title) and row["sourceRefs"][0]["role"] == "oryginał":
+        return "relationship"
+    if row["kind"] == "podcast" or FOCUS_STATEMENT.search(title):
+        return "statement"
+    if row["kind"] in ("research", "raport_branzowy") or RESULTS.search(title):
+        return "report"
+    if row["kind"] == "dokument" and any(t["name"] == "Handel i regulacje" for t in row["topics"]):
+        return "regulation"
+    return ""
+
+
 def load_config(path: Path = CONFIG) -> dict:
     cfg = json.loads(path.read_text(encoding="utf-8"))
     cfg["confirmed"] = json.loads(path.with_name("tech_publications.json").read_text(encoding="utf-8"))
@@ -79,6 +113,8 @@ def catalog() -> dict[str, dict]:
         out.setdefault(c["ticker"], {"name": c["name"], "sector": "Inne technologie", "country": "", "region": "", "observed": True})
     out["prywatna:OpenAI"] = {"name": "OpenAI", "sector": "AI i platformy", "country": "USA",
                              "region": "Ameryka Północna", "observed": False}
+    out["marka:Shoper"] = {"name": "Shoper", "sector": "Internet i e-handel", "country": "Polska",
+                           "region": "Europa", "observed": False}
     return out
 
 
@@ -107,12 +143,13 @@ def strip_claims(text: str, limit: int = 300) -> str:
 def match_entities(text: str, cat: dict[str, dict]) -> list[dict]:
     """Powiązanie tylko po pełnej nazwie spółki albo po symbolu z oznaczeniem giełdy, np. (NASDAQ: MU).
 
-    Sam symbol w tekście niczego nie dowodzi - ten sam skrót bywa nazwą innego podmiotu.
+    Krótkie nazwy własne (np. Arm) muszą zachować wielkość liter.
     """
     found = []
     for t, c in cat.items():
         name = c["name"]
-        if len(name) >= 4 and re.search(rf"(?<![A-Za-z0-9]){re.escape(name)}(?![A-Za-z0-9])", text, re.I):
+        flags = re.I if len(name) >= 4 else 0
+        if re.search(rf"(?<![A-Za-z0-9]){re.escape(name)}(?![A-Za-z0-9])", text, flags):
             found.append({"id": t, "name": name, "basis": "nazwa w materiale"})
         elif re.search(rf"\b(?:NASDAQ|NYSE|Nasdaq)\s*:\s*{re.escape(t)}\b", text):
             found.append({"id": t, "name": name, "basis": "symbol z giełdą w materiale"})
@@ -183,8 +220,9 @@ def from_feed(src: dict, entries: list[dict], cat: dict[str, dict], now: datetim
         topics = [{"name": t, "basis": "profil wydawcy"} for t in src.get("topics", [])]
         for t in {cat[x["id"]]["sector"] for x in entities if x["id"] in cat and cat[x["id"]]["sector"]}:
             topics.append({"name": t, "basis": "branża spółki w katalogu"})
-        if not src.get("entities") and not src.get("private"):
-            entities += match_entities(text, cat)
+        mentioned = match_entities(title if entities else text, cat)
+        known_ids = {entity["id"] for entity in entities}
+        entities.extend(entity for entity in mentioned if entity["id"] not in known_ids)
         if src.get("require_match"):
             term = TECH_TERMS.search(text)
             if not entities and not term:
@@ -201,6 +239,7 @@ def from_feed(src: dict, entries: list[dict], cat: dict[str, dict], now: datetim
                "status": "opublikowana", "period": (PERIOD.search(title).group(0) if PERIOD.search(title) and RESULTS.search(title) else None),
                "sourceRefs": [_ref(src["publisher"], title, url, "oryginał", access, now)], "relatedIds": [],
                "primaryId": None, "updatedAt": now.isoformat(), "history": []}
+        rec["focusKind"] = focus_kind(rec)
         out.append(rec)
         day = announced_date(title, when)
         if day and src["kind"] in ("komunikat", "raport_branzowy") and entities:
@@ -277,6 +316,13 @@ def upsert(records: dict[str, dict], new: dict, now: datetime) -> None:
     for i in new["relatedIds"]:
         if i not in old["relatedIds"]:
             old["relatedIds"].append(i)
+    for field, identity in (("entities", "id"), ("topics", "name")):
+        present = {item[identity] for item in old[field]}
+        old[field].extend(item for item in new[field] if item[identity] not in present)
+    if new.get("focusKind"):
+        old["focusKind"] = new["focusKind"]
+    if new["sourceRefs"][0]["role"] == "oryginał" and len(new["sourceRefs"]) > 1 and new.get("summary"):
+        old["summary"] = new["summary"]
     if not changes:
         return
     old["history"] = (old.get("history") or []) + changes
@@ -297,7 +343,7 @@ def cancel(records: dict[str, dict], record_id: str, ref: dict, now: datetime) -
 
 def confirmed_records(data: list[dict], cat: dict[str, dict], now: datetime) -> list[dict]:
     """Udokumentowane daty oraz wybrane publikacje z jawnym pochodzeniem."""
-    kinds = {"news": "komunikat", "bank": "research", "industry": "raport_branzowy", "event": "termin"}
+    kinds = {"news": "komunikat", "bank": "research", "industry": "raport_branzowy", "event": "termin", "company": "dokument"}
     rows = []
     for item in data:
         url = canonical(item["url"])
@@ -320,7 +366,8 @@ def confirmed_records(data: list[dict], cat: dict[str, dict], now: datetime) -> 
                 sources.append(_ref(extra["source"], extra["source"], extra_url, "uzupełnienie", "Publiczny", now))
         published, scheduled = item.get("published_at"), item.get("scheduled_at")
         common = {"entities": entities, "topics": topics, "period": None, "sourceRefs": sources,
-                  "primaryId": None, "updatedAt": now.isoformat(), "history": []}
+                  "primaryId": None, "updatedAt": now.isoformat(), "history": [],
+                  "focusKind": item.get("focus_kind")}
         if scheduled:
             rows.append({**common, "id": key_term, "kind": "termin", "title": item["title"],
                          "summary": item.get("detail", ""), "publishedAt": None, "scheduledAt": scheduled,
@@ -349,6 +396,8 @@ def update(now: datetime, state: dict, out_path: Path, fetcher=fetch_feed, cfg: 
     active = {f["id"] for f in cfg["feeds"]} | {"sec"}
     tr["sources"] = {i: x for i, x in tr["sources"].items() if i in active}  # źródło usunięte z konfiguracji znika ze stanu
     general_publishers = {f["publisher"] for f in cfg["feeds"] if f.get("require_topic")}
+    curated = confirmed_records(cfg.get("confirmed", []), cat, now)
+    curated_ids = {row["id"] for row in curated}
     tr["records"] = {
         record_id: row for record_id, row in tr["records"].items()
         if row["kind"] not in ("komunikat", "blog")
@@ -365,7 +414,8 @@ def update(now: datetime, state: dict, out_path: Path, fetcher=fetch_feed, cfg: 
             log.warning("Tech Radar %s: %s", src["id"], exc)
             continue
         for r in got:
-            upsert(tr["records"], r, now)
+            if r["id"] not in curated_ids:
+                upsert(tr["records"], r, now)
         st.update(okAt=now.isoformat(), count=len([r for r in got if r["kind"] != "termin"]), error=None, errorAt=None)
     sec = tr["sources"].setdefault("sec", {"publisher": "SEC EDGAR", "kind": "dokument", "url": "https://www.sec.gov/edgar"})
     sec_status = state.get("source_status", {}).get("SEC EDGAR", "")
@@ -376,7 +426,7 @@ def update(now: datetime, state: dict, out_path: Path, fetcher=fetch_feed, cfg: 
         sec.update(okAt=now.isoformat(), count=len(got), error=None, errorAt=None)
     else:
         sec["error"], sec["errorAt"] = sec_status or "nie sprawdzono", now.isoformat()
-    for row in confirmed_records(cfg.get("confirmed", []), cat, now):
+    for row in curated:
         upsert(tr["records"], row, now)
     link_packages(tr["records"])
     cut = (now - timedelta(days=KEEP_DAYS)).isoformat()[:10]
@@ -396,6 +446,7 @@ def clean(rec: dict) -> dict:
     if any(r.get("access") != "Publiczny" for r in out["sourceRefs"] if r.get("role") == "oryginał"):
         out["summary"] = ""
     out["summary"] = strip_claims(out.get("summary") or "")
+    out["focusKind"] = focus_kind(rec)
     return out
 
 

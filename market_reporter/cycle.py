@@ -158,6 +158,10 @@ def export(path: Path, now: datetime, quotes: dict, news_by_section: dict, state
 
 def run(now: datetime, state: dict, deliver, data_path: Path, force_slot: str | None = None,
         force_scan: bool = False) -> dict:
+    try:
+        techradar.update(now, state, data_path.with_name("tech-radar.json"))
+    except Exception:
+        log.exception("Rejestr technologii")
     news_by_section = news.fetch_all(now)
     quotes = market.fetch_quotes()
     if quotes:
@@ -183,7 +187,6 @@ def run(now: datetime, state: dict, deliver, data_path: Path, force_slot: str | 
         world.update(now, state, chart_dir=data_path.parent / "charts")
         merged = {**world.quotes(state), **quotes}
         intraday.update(now, state, data_path.parent / "intraday", sorted(set(merged) | world.tickers()))
-        techradar.update(now, state, data_path.with_name("tech-radar.json"))
         for subject, text in plan.check(now, merged, state):
             deliver(subject, text, link=outbox.link(ticker=subject.replace("Poziom kupna: ", "").split(":")[0].split()[0]))
             state["alerts"] = ([{"time": now.isoformat(), "text": text, "signal": None}] + state.get("alerts", []))[:MAX_ALERTS]

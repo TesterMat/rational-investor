@@ -6,6 +6,7 @@ import {
   AreaSeries, CandlestickSeries, ColorType, HistogramSeries, LineSeries, PriceScaleMode, createChart, createSeriesMarkers,
   type IPriceLine, type ISeriesApi, type SeriesType, type Time,
 } from "lightweight-charts";
+import { CompanyTerms } from "@/components/company-terms";
 import { Badge, Card, NoData, Page, Src } from "@/components/ui";
 import { Pills } from "@/components/fields";
 import { useLive } from "@/components/live";
@@ -19,7 +20,7 @@ import {
   type Bar, type ChartEvent, type Interval, type RawCandle,
 } from "@/lib/chart";
 
-type ChartDoc = { ticker: string; name: string; currency: string; source: string; updated?: string; candles: RawCandle[] };
+type ChartDoc = { ticker: string; name: string; currency: string; source: string; updated?: string; overnight?: string; candles: RawCandle[] };
 type Line = { price: number; title: string; color: string; dashed: boolean };
 type Marked = ChartEvent & { n: number; time: Bar["t"] };
 type Visible = { from?: string; to?: string; nonce: number };
@@ -142,11 +143,16 @@ function Inner() {
   const { live } = useLive();
   const speech = useSpeech();
   const rows = useMemo(() => data?.world?.rows || [], [data]);
+  const ordered = useMemo(() => [...rows].sort((a, b) => a.name.localeCompare(b.name, "pl")), [rows]);
+  const sectors = useMemo(() => [...new Set(ordered.filter((row) => !row.type).map((row) => row.sector))]
+    .filter(Boolean).sort((a, b) => a.localeCompare(b, "pl")), [ordered]);
   const [ticker, setTicker] = useState("");
+  const [sector, setSector] = useState("");
+  const [compareSector, setCompareSector] = useState("");
   const [tab, setTab] = useState<(typeof TABS)[number]>("Notowania");
   const [view, setView] = useStored<View>("wykres-widok", { interval: "1D", range: "6M", kind: "Linia", scale: "Cena" });
   const [daily, setDaily] = useState<ChartDoc | null>(null);
-  const [intra, setIntra] = useState<{ key: string; bars: Bar[]; source: string } | null>(null);
+  const [intra, setIntra] = useState<{ key: string; bars: Bar[]; source: string; overnight?: string } | null>(null);
   const [err, setErr] = useState("");
   const [custom, setCustom] = useState<{ from: string; to: string }>({ from: params.get("od") || "", to: params.get("do") || "" });
   const [nonce, setNonce] = useState(0);
@@ -155,6 +161,7 @@ function Inner() {
   const [cmpDocs, setCmpDocs] = useState<Record<string, ChartDoc>>({});
   const [ask, setAsk] = useState<{ q: string; busy: boolean; text: string }>({ q: "", busy: false, text: "" });
   const t = ticker || params.get("t") || rows.find((r) => !r.type)?.ticker || "";
+  const filteredRows = sector ? ordered.filter((row) => !row.type && row.sector === sector) : ordered;
   const intraday = isIntraday(view.interval);
   const overlay = useOverlay(t);
 
@@ -175,17 +182,17 @@ function Inner() {
     const key = `${t}|${view.interval}`;
     const load = () => fetch(`/api/bars?t=${encodeURIComponent(t)}&i=${view.interval}`, { cache: "no-store" })
       .then(async (r) => { const d = await r.json(); if (!r.ok) throw new Error(d.error || "błąd"); return d as ChartDoc; })
-      .then((d) => { if (alive) { setIntra({ key, bars: toBars(d.candles), source: d.source }); setErr(d.candles.length < 2 ? "Brak zweryfikowanych danych dla tego interwału." : ""); } })
+      .then((d) => { if (alive) { setIntra({ key, bars: toBars(d.candles), source: d.source, overnight: d.overnight }); setErr(d.candles.length < 2 ? "Brak zweryfikowanych danych dla tego interwału." : ""); } })
       .catch((e) => {
         if (!(String(e).includes("Unexpected") || String(e).includes("Failed"))) { if (alive) setErr(String(e.message || e)); return; }
         // strona bez lokalnego panelu: świece zapisane przez agenta przy ostatnim cyklu
         return fetch(`${BASE}/data/intraday/${t.replace(/[^A-Za-z0-9.-]/g, "_")}.json`, { cache: "no-store" })
           .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-          .then((d: { source: string; updated: string; bars: Record<string, RawCandle[]> }) => {
+          .then((d: { source: string; updated: string; bars: Record<string, RawCandle[]>; overnight?: Record<string, string> }) => {
             const i = view.interval;
             const raw = i === "15m" || i === "30m" ? bucket(d.bars["5m"] || [], i === "15m" ? 900 : 1800) : d.bars[i] || [];
             if (!alive) return;
-            setIntra({ key, bars: toBars(raw), source: `${d.source}, stan na ${plTime(d.updated)}; zakres: ${i === "1m" ? "ostatnia sesja" : i === "1h" ? "miesiąc" : "5 sesji"}` });
+            setIntra({ key, bars: toBars(raw), source: `${d.source}, odczyt ${plTime(d.updated)}`, overnight: d.overnight?.[i === "15m" || i === "30m" ? "5m" : i] });
             setErr(raw.length < 2 ? "Brak zweryfikowanych danych dla tego interwału." : "");
           })
           .catch(() => { if (alive) setErr("Brak zweryfikowanych danych: agent nie zapisał jeszcze świec śróddziennych dla tego instrumentu."); });
@@ -268,9 +275,20 @@ function Inner() {
     <Page title="Spółka">
       <Card>
         <div className="flex flex-wrap items-center gap-3">
-          <select value={t} onChange={(e) => { setTicker(e.target.value); setCmp([]); }} className="max-w-[58%]">
+          <select value={sector} aria-label="Branża spółki" onChange={(e) => {
+            const next = e.target.value;
+            setSector(next);
+            if (next && !ordered.some((item) => item.ticker === t && !item.type && item.sector === next)) {
+              setTicker(ordered.find((item) => !item.type && item.sector === next)?.ticker || "");
+              setCmp([]);
+            }
+          }}>
+            <option value="">Wszystkie branże</option>
+            {sectors.map((item) => <option key={item}>{item}</option>)}
+          </select>
+          <select aria-label="Spółka na wykresie" value={t} onChange={(e) => { setTicker(e.target.value); setCmp([]); }} className="max-w-full">
             {!row && t && <option value={t}>{t}</option>}
-            {rows.map((r) => <option key={r.ticker} value={r.ticker}>{r.name} ({r.ticker})</option>)}
+            {filteredRows.map((r) => <option key={r.ticker} value={r.ticker}>{r.name} ({r.ticker})</option>)}
           </select>
           <span className="text-2xl tabular-nums">{num(price)} <span className="text-xs text-neutral-500">{cur}</span></span>
           {row && <span className={`tabular-nums ${tone(row.change_pct)}`}>{pct(row.change_pct, 2)}</span>}
@@ -302,15 +320,29 @@ function Inner() {
             {bars.length >= 2 ? <Chart bars={bars} kind={view.kind} scale={view.scale} compare={compare} events={events} lines={lines} livePrice={intraday || compare.length ? null : livePrice} visible={visible} onVisible={(a, b) => setVis(`${a}-${b}`)} />
               : <NoData what={err || (daily ? `wykres ${t} pojawi się po najbliższym odświeżeniu przez agenta` : "ładuję wykres")} />}
             {err && bars.length >= 2 && <p className="mt-2 text-xs text-amber-400">{err}</p>}
+            {t === "ANT" && intraday && <p className="mt-2 text-xs text-slate-300">
+              {intra?.key === `${t}|${view.interval}` && intra.overnight === "available"
+                ? "Sesja nocna · Blue Ocean ATS przez Alpaca · co najmniej 15 min opóźnienia"
+                : "Pełna sesja nocna · brak odczytu Blue Ocean ATS. Wykres pokazuje dostępne świece z Yahoo Finance."}
+            </p>}
+            {t === "ANT" && !intraday && <button type="button" className="mt-2 text-xs text-sky-300 underline"
+              onClick={() => set({ interval: "5m", range: "1D" })}>Pokaż notowania śróddzienne (5 min)</button>}
             {!intraday && (
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                 <span className="text-neutral-500">Porównaj z:</span>
                 {cmp.map((c, i) => <button key={c} onClick={() => setCmp(cmp.filter((x) => x !== c))} className="rounded-full px-2 py-1" style={{ background: COLORS[i % COLORS.length] + "33", color: COLORS[i % COLORS.length] }}>{c} ✕</button>)}
                 {cmp.length < 4 && (
-                  <select value="" onChange={(e) => e.target.value && setCmp([...cmp, e.target.value])} className="!w-auto">
-                    <option value="">+ dodaj spółkę lub indeks</option>
-                    {rows.filter((r) => r.ticker !== t && !cmp.includes(r.ticker)).map((r) => <option key={r.ticker} value={r.ticker}>{r.name} ({r.ticker})</option>)}
-                  </select>
+                  <>
+                    <select aria-label="Branża porównania" value={compareSector} onChange={(e) => setCompareSector(e.target.value)} className="!w-auto max-w-full">
+                      <option value="">Wszystkie branże</option>
+                      {sectors.map((item) => <option key={item}>{item}</option>)}
+                    </select>
+                    <select aria-label="Dodaj spółkę do porównania" value="" onChange={(e) => e.target.value && setCmp([...cmp, e.target.value])} className="!w-auto max-w-full">
+                      <option value="">+ dodaj spółkę lub indeks</option>
+                      {ordered.filter((r) => r.ticker !== t && !cmp.includes(r.ticker) && (!compareSector || (!r.type && r.sector === compareSector)))
+                        .map((r) => <option key={r.ticker} value={r.ticker}>{r.name} ({r.ticker})</option>)}
+                    </select>
+                  </>
                 )}
               </div>
             )}
@@ -366,7 +398,7 @@ function Inner() {
 
       {tab === "Przegląd" && <Overview ticker={t} data={data} />}
       {tab === "Zarząd" && <Management ticker={t} radar={radar} />}
-      {tab === "Kalendarz" && <Upcoming ticker={t} data={data} />}
+      {tab === "Kalendarz" && <Card title="Kalendarz"><CompanyTerms ticker={t} limit={15} /></Card>}
       {tab === "Moja pozycja" && <MyPosition ticker={t} price={price ?? null} cur={cur} />}
 
       {tab === "Fakty" && (
@@ -446,21 +478,6 @@ function Management({ ticker, radar }: { ticker: string; radar: Radar | null }) 
         ))}
       </ul>
       <Src>Deklaracja zarządu to nie fakt. Status zmienia się dopiero po potwierdzeniu w raporcie spółki. <Link className="text-sky-400" href="/radar/">Pełny RADAR →</Link></Src>
-    </Card>
-  );
-}
-
-function Upcoming({ ticker, data }: { ticker: string; data: Data | null }) {
-  const now = new Date().toISOString();
-  const ev = (data?.calendar || []).filter((e) => e.date >= now && (e.ticker === ticker || e.title.includes(ticker) || ["fomc", "cpi", "jobs", "ipo"].includes(e.type))).slice(0, 15);
-  return (
-    <Card title="Kalendarz: spółka, makro, IPO">
-      {ev.length ? (
-        <ul className="divide-y divide-neutral-800 text-sm">
-          {ev.map((e, i) => <li key={i} className="py-2"><span className="text-neutral-500">{plTime(e.date)}</span> – {e.title} <Badge kind={e.confirmed ? "ok" : "warn"}>{e.confirmed ? "potwierdzone" : "niepotwierdzone"}</Badge></li>)}
-        </ul>
-      ) : <NoData what="nadchodzące wydarzenia" />}
-      <Src>Godziny w czasie polskim. <Link className="text-sky-400" href="/kalendarz/">Pełny kalendarz →</Link></Src>
     </Card>
   );
 }

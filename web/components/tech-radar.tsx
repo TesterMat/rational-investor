@@ -1,17 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Fragment, Suspense, useState } from "react";
 import { CompanyNetwork } from "@/components/company-network";
 import { TechNorthAmerica } from "@/components/tech-north-america";
 import { TechTrade, tradeCalendar } from "@/components/tech-trade";
 import { TechMap, continentOf } from "@/components/tech-map";
-import { termIcs } from "@/lib/techradar";
+import { termIcs, type TechSource } from "@/lib/techradar";
 import { TechChart } from "@/components/tech-chart";
 import { num, pct, tone, useData, type WorldRow } from "@/lib/data";
 import {
   addDays, publicationLabels, shownDate, useTechRadar, warsawDay,
-  type Publication, type PublicationKind, type Relationship, type TechCompany,
+  type FocusKind, type Publication, type PublicationKind, type Relationship, type TechCompany,
 } from "@/lib/tech-radar";
 
 type View = "market" | "publications" | "relationships" | "calendar" | "trade" | "northAmerica";
@@ -124,6 +124,128 @@ function CompanyDetail({ id, company, companies, quotes, records, relationships 
   );
 }
 
+const focusTypes: Record<FocusKind, string> = {
+  agreement: "Ogłoszona umowa", relationship: "Współpraca", talks: "Rozmowy lub doniesienie",
+  statement: "Wypowiedź", report: "Raport", regulation: "Regulacje",
+};
+const focusFilters: { name: string; kinds: FocusKind[] }[] = [
+  { name: "Umowy i współpraca", kinds: ["agreement", "relationship"] },
+  { name: "Wypowiedzi", kinds: ["statement"] },
+  { name: "Raporty i regulacje", kinds: ["report", "regulation"] },
+  { name: "Rozmowy", kinds: ["talks"] },
+];
+
+function DailyFocus({ companies, records, sources, checked, relationships }: {
+  companies: Record<string, TechCompany>; records: Publication[]; sources: TechSource[]; checked: string; relationships: Relationship[];
+}) {
+  const [period, setPeriod] = useState(1);
+  const [filter, setFilter] = useState("");
+  const [expanded, setExpanded] = useState("");
+  const cutoff = Date.now() - period * 24 * 3600e3;
+  const cutoffDay = warsawDay(new Date(cutoff).toISOString());
+  const today = warsawDay();
+  const candidates = records.filter((row) => row.focus_kind && row.published_at &&
+    (row.published_at.length === 10 ? row.published_at >= cutoffDay && row.published_at <= today :
+      Date.parse(row.published_at) >= cutoff && Date.parse(row.published_at) <= Date.now()));
+  const selected = focusFilters.find((item) => item.name === filter);
+  const visible = selected ? candidates.filter((row) => row.focus_kind && selected.kinds.includes(row.focus_kind)) : candidates;
+  const grouped = new Map<string, Publication[]>();
+  for (const row of visible) {
+    const key = row.companies[0] || row.sectors[0] || "Rynek technologii";
+    const group = grouped.get(key) || [];
+    group.push(row);
+    grouped.set(key, group);
+  }
+  const scheduledToday = [...records, ...tradeCalendar].filter((row) =>
+    row.scheduled_at && warsawDay(row.scheduled_at) === today && row.status !== "odwołany");
+  const connected = new Set(relationships.flatMap((row) => [row.from, row.to, ...(row.also || [])]));
+  const sourcesOk = sources.filter((source) => source.okAt === checked && !source.error).length;
+  return <section className={`${panel} space-y-3 p-3 sm:p-4`} aria-labelledby="daily-focus">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 id="daily-focus" className="text-xl font-semibold">Do sprawdzenia dziś</h2>
+        <p className="mt-1 text-xs text-slate-300">Odczyt {shownDate(checked)} · źródła z udanym odczytem {sourcesOk}/{sources.length}</p>
+      </div>
+      <label className="flex items-center gap-2 text-sm">Okres
+        <select className={control} value={period} onChange={(e) => { setPeriod(Number(e.target.value)); setExpanded(""); }}>
+          <option value={1}>Ostatnie 24 godziny</option><option value={7}>Ostatnie 7 dni</option><option value={30}>Ostatnie 30 dni</option>
+        </select>
+      </label>
+    </div>
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Filtry wydarzeń">
+      {focusFilters.map(({ name, kinds }) => <button key={name} type="button" aria-pressed={filter === name}
+        onClick={() => { setFilter(filter === name ? "" : name); setExpanded(""); }}
+        className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-700 px-2 py-1 text-left text-xs hover:border-sky-400 aria-pressed:border-sky-400 aria-pressed:bg-sky-950 sm:px-3 sm:text-sm">
+        <strong className="text-base tabular-nums text-sky-200">{candidates.filter((row) => row.focus_kind && kinds.includes(row.focus_kind)).length}</strong>
+        <span>{name}</span>
+      </button>)}
+    </div>
+    {scheduledToday.length > 0 && <details className="rounded-lg border border-slate-700 px-3 py-2 text-sm">
+      <summary className="cursor-pointer font-semibold text-sky-200">Dziś w kalendarzu · {scheduledToday.length}</summary>
+      <CalendarAgenda entries={scheduledToday} connected={connected} companies={companies} today={today} />
+    </details>}
+    {visible.length > 0 ? <table className="w-full table-fixed text-left text-sm">
+      <thead className="text-xs text-slate-300"><tr>
+        <th scope="col" className="w-[30%] px-2 py-1.5 sm:w-1/4">Spółka / branża</th>
+        <th scope="col" className="px-2 py-1.5">Co się wydarzyło</th>
+        <th scope="col" className="hidden w-44 px-2 py-1.5 text-right sm:table-cell">Publikacja</th>
+      </tr></thead>
+      <tbody className="divide-y divide-slate-700/70 border-t border-slate-700/70">
+        {[...grouped].map(([key, rows]) => {
+          const first = rows[0];
+          const company = companies[key]?.name || key;
+          return <Fragment key={key}>
+            <tr className="hover:bg-slate-700/25">
+              <th scope="row" className="px-2 py-2 align-middle font-semibold">
+                <button type="button" className="flex w-full min-w-0 items-center gap-1.5 text-left text-sky-200"
+                  aria-expanded={expanded === key} aria-controls={`focus-${first.id}`}
+                  onClick={() => setExpanded(expanded === key ? "" : key)} title={company}>
+                  <span className="shrink-0" aria-hidden="true">{expanded === key ? "⌄" : "›"}</span>
+                  <span className="truncate">{company}</span>
+                  {rows.length > 1 && <span className="shrink-0 text-xs tabular-nums text-slate-300">{rows.length}</span>}
+                </button>
+              </th>
+              <td className="truncate px-2 py-2">
+                <button type="button" className="block w-full truncate text-left hover:text-sky-200" aria-expanded={expanded === key}
+                  aria-controls={`focus-${first.id}`} onClick={() => setExpanded(expanded === key ? "" : key)} title={first.title}>
+                  {first.title}
+                </button>
+              </td>
+              <td className="hidden truncate px-2 py-2 text-right text-xs text-slate-300 sm:table-cell">
+                <time dateTime={first.published_at || undefined}>{shownDate(first.published_at || today)}</time>
+              </td>
+            </tr>
+            <tr id={`focus-${first.id}`} hidden={expanded !== key}>
+              <td colSpan={3} className="bg-[#0d1728] px-3 py-2">
+                <ul className="divide-y divide-slate-700/60">
+                  {rows.map((row) => <li key={row.id} className="space-y-1 py-2">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <strong>{row.title}</strong>
+                      <span className="text-xs text-sky-200">{row.focus_kind && focusTypes[row.focus_kind]}</span>
+                    </div>
+                    {row.detail && <p className="text-slate-200">{row.detail}</p>}
+                    <p className="flex flex-wrap gap-x-2 text-xs text-slate-300">
+                      {row.published_at && <time dateTime={row.published_at}>
+                        {shownDate(row.published_at)}{row.published_at.length === 10 && " · bez godziny"}
+                      </time>}
+                      <PublisherLink row={row} />
+                      {row.references?.map((ref) => <PublisherLink key={ref.url} row={ref} />)}
+                    </p>
+                    {row.companies.length > 0 && <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                      {row.companies.map((id) => <Link className={link} key={id} href={`/powiazania/?t=${encodeURIComponent(id)}`}>Powiązania · {companies[id]?.name || id}</Link>)}
+                    </div>}
+                  </li>)}
+                </ul>
+              </td>
+            </tr>
+          </Fragment>;
+        })}
+      </tbody>
+    </table> : <p className="border-t border-slate-700 pt-2 text-sm text-slate-300">Brak pasujących wpisów w zebranych źródłach w tym okresie.</p>}
+    <Link href="/publikacje/" className={`inline-block text-xs ${link}`}>Wszystkie publikacje</Link>
+  </section>;
+}
+
 function Market({ companies, prices, records, relationships, day }: {
   companies: Record<string, TechCompany>; prices: WorldRow[]; records: Publication[]; relationships: Relationship[]; day: string;
 }) {
@@ -210,22 +332,36 @@ function Market({ companies, prices, records, relationships, day }: {
                   {tradeSectors.has(sector) && <div className="border-b border-slate-700/60 px-4 py-3 text-sm">
                     <Link className={link} href="/handel/">Handel międzynarodowy i regulacje dla AI i chipów</Link>
                   </div>}
-                  {members.map(([id, company]) => {
-                    const quote = quotes.get(id);
-                    return (
-                      <div key={id} id={`tech-company-${id}`} className="border-b border-slate-700/60 last:border-b-0">
-                        <button type="button" aria-expanded={focus === id} onClick={() => setFocus(focus === id ? "" : id)}
-                          className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left hover:bg-slate-700/25">
-                          <span className="min-w-0"><span className="block break-words font-medium text-sky-200">{company.name}</span>
-                            {quote && <span className="text-xs text-slate-300">{id} · {quote.country}</span>}</span>
-                          <span className="text-right text-sm tabular-nums">{quote ? <>{num(quote.price)} {quote.currency}
-                            <span className={`block ${tone(quote.change_pct)}`}>{pct(quote.change_pct)}</span></> : "—"}</span>
-                        </button>
-                        {focus === id && <CompanyDetail key={id} id={id} company={company} companies={companies} quotes={quotes}
-                          records={records} relationships={relationships} />}
-                      </div>
-                    );
-                  })}
+                  <table className="w-full table-fixed text-left text-sm">
+                    <thead className="text-xs text-slate-300"><tr>
+                      <th scope="col" className="w-1/2 px-3 py-1.5">Spółka</th>
+                      <th scope="col" className="w-[28%] px-2 py-1.5 text-right">Kurs</th>
+                      <th scope="col" className="px-3 py-1.5 text-right">Zmiana d/d</th>
+                    </tr></thead>
+                    <tbody className="divide-y divide-slate-700/60 border-t border-slate-700/60">
+                      {members.map(([id, company]) => {
+                        const quote = quotes.get(id);
+                        return <Fragment key={id}>
+                          <tr id={`tech-company-${id}`} className="hover:bg-slate-700/25">
+                            <th scope="row" className="px-3 py-2 font-medium">
+                              <button type="button" aria-expanded={focus === id} onClick={() => setFocus(focus === id ? "" : id)}
+                                title={company.name} className="block w-full truncate text-left text-sky-200">
+                                <span aria-hidden="true" className="mr-1">{focus === id ? "⌄" : "›"}</span>{company.name}
+                              </button>
+                            </th>
+                            <td className="truncate whitespace-nowrap px-2 py-2 text-right tabular-nums">
+                              {quote ? `${num(quote.price)} ${quote.currency}` : "—"}
+                            </td>
+                            <td className={`px-3 py-2 text-right tabular-nums ${tone(quote?.change_pct)}`}>{pct(quote?.change_pct)}</td>
+                          </tr>
+                          {focus === id && <tr><td colSpan={3}>
+                            <CompanyDetail key={id} id={id} company={company} companies={companies} quotes={quotes}
+                              records={records} relationships={relationships} />
+                          </td></tr>}
+                        </Fragment>;
+                      })}
+                    </tbody>
+                  </table>
                   {materials.length > 0 && <div className="border-t border-slate-700 px-1 pb-1">
                     <h3 className="px-3 pt-3 font-semibold">Dziś w branży</h3>
                     <PublicationRows records={materials.slice(0, 4)} companies={companies} />
@@ -261,44 +397,81 @@ function Market({ companies, prices, records, relationships, day }: {
   );
 }
 
-function RelationshipMap({ rows, companies, ticker }: {
-  rows: Relationship[]; companies: Record<string, TechCompany>; ticker: string;
+function RelationshipMap({ rows, companies, records, ticker }: {
+  rows: Relationship[]; companies: Record<string, TechCompany>; records: Publication[]; ticker: string;
 }) {
   const [focus, setFocus] = useState(ticker);
-  const participants = [...new Set(rows.flatMap((r) => [r.from, r.to, ...(r.also || [])]))]
-    .sort((a, b) => (companies[a]?.name || a).localeCompare(companies[b]?.name || b));
-  const shown = rows.filter((r) => !focus || [r.from, r.to, ...(r.also || [])].includes(focus));
+  const [sector, setSector] = useState("");
+  const [recentOnly, setRecentOnly] = useState(false);
+  const today = warsawDay();
+  const start = addDays(today, -29);
+  const inPeriod = (day: string) => day.length === 10 && day >= start && day <= today;
+  const sectors = [...new Set(Object.values(companies).map((company) => company.sector))].filter(Boolean).sort((a, b) => a.localeCompare(b, "pl"));
+  const companyOptions = Object.keys(companies).filter((id) => !sector || companies[id].sector === sector)
+    .sort((a, b) => companies[a].name.localeCompare(companies[b].name, "pl"));
+  const shown = rows.filter((row) => {
+    const ids = [row.from, row.to, ...(row.also || [])];
+    return (!sector || row.topics?.includes(sector) || ids.some((id) => companies[id]?.sector === sector)) &&
+      (!focus || ids.includes(focus)) && (!recentOnly || inPeriod(row.date));
+  }).sort((a, b) => b.date.localeCompare(a.date));
+  const sourcesShown = new Set(shown.map((row) => row.url));
+  const news = records.filter((row) => row.published_at && inPeriod(warsawDay(row.published_at)) && !sourcesShown.has(row.url) &&
+    (row.focus_kind === "agreement" || row.focus_kind === "relationship") &&
+    (!focus || row.companies.includes(focus)) &&
+    (!sector || row.sectors.includes(sector) || row.companies.some((id) => companies[id]?.sector === sector)));
   const name = (id: string) => companies[id]?.name || id;
-  return (
-    <section className="space-y-4" aria-label="Mapa relacji spółek">
-      <label className="flex flex-wrap items-center gap-2 text-sm">Pokaż powiązania spółki
-        <select className={control} value={focus} onChange={(e) => setFocus(e.target.value)}>
-          <option value="">Wszystkie spółki</option>
-          {focus && !participants.includes(focus) && <option value={focus}>{name(focus)}</option>}
-          {participants.map((id) => <option value={id} key={id}>{name(id)}</option>)}
+  const graphFocus = focus || [shown[0]?.from, shown[0]?.to].find((id) => id && (!sector || companies[id]?.sector === sector)) || shown[0]?.from || "";
+  const selectCompany = (id: string) => {
+    setFocus(id);
+    if (sector && companies[id]?.sector !== sector) setSector("");
+  };
+
+  return <section className="space-y-4" aria-label="Mapa relacji spółek">
+    <div className="flex flex-wrap gap-3">
+      <label className="flex min-w-0 items-center gap-2 text-sm">Branża
+        <select className={`${control} min-w-0`} value={sector} onChange={(e) => {
+          const next = e.target.value;
+          setSector(next);
+          if (next && companies[focus]?.sector !== next) setFocus("");
+        }}>
+          <option value="">Wszystkie branże</option>
+          {sectors.map((item) => <option key={item}>{item}</option>)}
         </select>
       </label>
-      <CompanyNetwork focus={focus || (participants.includes("ANT") ? "ANT" : participants[0] || "")}
-        rows={rows} companies={companies} onFocus={setFocus} />
-      {shown.length === 0 && <p className="text-sm text-slate-300">Brak udokumentowanych relacji dla tego wyboru.</p>}
-      <div className="space-y-3">
-        {shown.map((r) => <article key={r.id} className={`${panel} space-y-3 px-4 py-4`}>
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
-            <button type="button" onClick={() => setFocus(r.from)} className={`${control} break-words text-left font-semibold`}>{name(r.from)}</button>
-            <span className="max-w-24 text-center text-xs text-sky-300 sm:max-w-none">
-              {r.type}<span className="block text-lg" aria-hidden>{r.type === "Partnerstwo" ? "↔" : "→"}</span>
-            </span>
-            <button type="button" onClick={() => setFocus(r.to)} className={`${control} break-words text-left font-semibold`}>{name(r.to)}</button>
+      <label className="flex items-center gap-2 text-sm">Spółka
+        <select className={`${control} min-w-0`} value={focus} onChange={(e) => setFocus(e.target.value)}>
+          <option value="">Wszystkie spółki</option>
+          {focus && !companyOptions.includes(focus) && <option value={focus}>{name(focus)}</option>}
+          {companyOptions.map((id) => <option value={id} key={id}>{name(id)}</option>)}
+        </select>
+      </label>
+      <label className="flex items-center gap-2 text-sm">Okres
+        <select className={control} value={recentOnly ? "30" : "all"} onChange={(e) => setRecentOnly(e.target.value === "30")}>
+          <option value="all">Wszystkie daty</option><option value="30">Ostatnie 30 dni</option>
+        </select>
+      </label>
+    </div>
+    <CompanyNetwork focus={graphFocus} rows={shown} companies={companies} onFocus={selectCompany} />
+    {shown.length > 0 ? <div className={`${panel} divide-y divide-slate-700/70`} aria-label="Udokumentowane powiązania">
+      {shown.map((row) => <details key={row.id} className="px-3 py-2">
+        <summary className="cursor-pointer rounded-sm text-sm font-medium hover:text-sky-200">
+          {row.label} <span className="ml-1 text-xs text-slate-300">· {row.status}</span>
+        </summary>
+        <div className="space-y-1 py-2 text-sm">
+          <p>{row.detail}</p>
+          <p className="text-xs text-slate-300">{row.type} · {row.date.length === 7 ? row.date : shownDate(row.date)} · <PublisherLink row={row} /></p>
+          <div className="flex flex-wrap gap-3 text-xs">
+            {[row.from, row.to, ...(row.also || [])].map((id) => <button key={id} type="button" className={link} onClick={() => selectCompany(id)}>{name(id)}</button>)}
           </div>
-          {r.also?.length ? <p className="text-sm text-slate-300">W tej samej umowie: {r.also.map((id) =>
-            <button type="button" key={id} onClick={() => setFocus(id)} className={`ml-1 ${link}`}>{name(id)}</button>)}</p> : null}
-          <h2 className="font-semibold text-slate-100">{r.label}</h2>
-          <p className="text-sm text-slate-300">{r.detail}</p>
-          <p className="text-sm text-slate-300">{r.status} · {r.date.length === 7 ? r.date : shownDate(r.date)} · <PublisherLink row={r} /></p>
-        </article>)}
-      </div>
+        </div>
+      </details>)}
+    </div> : <p className="text-sm text-slate-300">Brak udokumentowanych relacji dla tego wyboru.</p>}
+    <section className={`${panel} p-3`} aria-label="Nowe publikacje o współpracy">
+      <h2 className="mb-1 font-semibold">Umowy i współpraca w publikacjach · ostatnie 30 dni</h2>
+      {news.length > 0 ? <CalendarAgenda entries={news.slice(0, 20)} connected={new Set()} companies={companies} today={today} /> :
+        <p className="py-2 text-sm text-slate-300">Brak pasujących publikacji w zebranych źródłach.</p>}
     </section>
-  );
+  </section>;
 }
 
 const hours = new Intl.DateTimeFormat("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
@@ -508,6 +681,7 @@ function Inner({ initial }: { initial: View }) {
       </p>}
       {initial === "market" && <>
         {data?.world?.updated && <p className="text-sm text-slate-300">Notowania opóźnione · {shownDate(data.world.updated)} · {data.world.source}</p>}
+        {tech && <DailyFocus companies={companies} records={publications} sources={tech.sources} checked={tech.generated_at} relationships={relationships} />}
         <Market companies={companies} prices={prices} records={publications} relationships={relationships} day={today} />
       </>}
       {initial === "publications" && <>
@@ -534,7 +708,7 @@ function Inner({ initial }: { initial: View }) {
       </>}
       {initial === "relationships" && <>
         <Link className={link} href="/handel/">Mapa handlu i regulacji między państwami</Link>
-        {tech && <RelationshipMap rows={relationships} companies={companies} ticker={ticker} />}
+        {tech && <RelationshipMap rows={relationships} companies={companies} records={publications} ticker={ticker} />}
       </>}
       {initial === "trade" && <TechTrade initialPlace={params.get("kraj") || ""} latest={publications.filter((row) => row.source === "BIS · Federal Register")} />}
       {initial === "northAmerica" && <TechNorthAmerica companies={companies} prices={prices} records={publications} />}
