@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CompanyContext, CompanyEnthusiasm } from "@/components/market-enthusiasm";
+import { CompanyEnthusiasm } from "@/components/market-enthusiasm";
+import { CompanyContext, ResearchQueue } from "@/components/company-facts";
 import { Page } from "@/components/ui";
 import roadmap from "@/lib/company-roadmap.json";
 import { useData, useStored } from "@/lib/data";
@@ -18,7 +19,7 @@ const steps = [
 ] as const;
 const action = "rounded-md border border-sky-800 bg-sky-950 px-3 py-1.5 text-sm text-sky-100 hover:border-sky-500 disabled:opacity-40";
 const link = "text-sm text-sky-300 underline decoration-sky-300/50 underline-offset-2";
-const frame = "rounded-xl border border-slate-700/80 bg-[#101b2c] px-3 py-2";
+const frame = "calendar-panel px-3 py-2";
 const emptyNote = { thesis: "", against: "", verify: "" };
 
 export default function ProcessPage() {
@@ -55,6 +56,8 @@ function Process() {
   const update = (key: keyof typeof note, value: string) => setNotes({ ...notes, [ticker]: { ...note, [key]: value } });
 
   return <Page title="Proces inwestora">
+    {step === 0 && tech && <ResearchQueue records={tech.records} companies={companies} selected={ticker}
+      onSelect={(id) => { selectStep(id, 0); setDecision(journalDecisions[0]); }} />}
     <div className={`${frame} space-y-2`}>
       <label className="flex items-center gap-2 text-sm">Spółka
         <select value={ticker} disabled={!ids.length} className="!w-auto min-w-0 max-w-full" onChange={(e) => {
@@ -77,7 +80,7 @@ function Process() {
     <section className={`${frame} space-y-2`} aria-labelledby="process-step">
       <h2 id="process-step" className="text-base font-semibold">{steps[step][1]}</h2>
       {step === 0 && <>
-        <CompanyContext ticker={ticker} quote={quote} records={tech?.records || []} />
+        <CompanyContext key={ticker} ticker={ticker} quote={quote} records={tech?.records || []} embedded />
         <div className="flex flex-wrap gap-3"><Link className={link} href={path("kalendarz")}>Kalendarz spółki</Link>
           <Link className={link} href={path("powiazania")}>Powiązania</Link>
           <Link className={link} href="/trendy/">Trendy rynku</Link></div>

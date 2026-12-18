@@ -65,7 +65,7 @@ export const tradeCalendar: Publication[] = registry.flatMap((row) => row.consul
 }] : []);
 
 const controls = "min-h-10 max-w-full rounded-lg border border-slate-600 bg-[#0d1728] px-3 py-2 text-sm text-slate-100";
-const panel = "rounded-2xl border border-slate-700/70 bg-[#111c2c]";
+const panel = "calendar-panel";
 
 function Map({ rows, selected, focus, onPlace, onDocument }: {
   rows: TradeDocument[];

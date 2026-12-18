@@ -304,7 +304,7 @@ function Inner() {
 
       {tab === "Notowania" && (
         <>
-          {row && !row.type && <details className="rounded-xl border border-slate-700 px-3 py-1.5">
+          {row && !row.type && <details className="calendar-panel px-3 py-1.5">
             <summary className="flex cursor-pointer items-baseline justify-between gap-2 text-sm">› Miernik entuzjazmu
               <span className={`tabular-nums ${tone(row.change_pct)}`}>{pct(row.change_pct)}</span>
             </summary>

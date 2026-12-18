@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { CompanyContext, CompanyEnthusiasm } from "@/components/market-enthusiasm";
+import { CompanyEnthusiasm } from "@/components/market-enthusiasm";
+import { CompanyContext } from "@/components/company-facts";
 import items from "@/lib/company-roadmap.json";
 import type { WorldRow } from "@/lib/data";
 import { addDays, shownDate, warsawDay, type Publication, type TechCompany } from "@/lib/tech-radar";
@@ -61,7 +62,7 @@ export function CompanyRoadmap({ companies, prices, records, initialTicker }: {
       </select></label>
     </div>
     <CompanyEnthusiasm name={name} quote={quote} prices={prices} />
-    <section className="rounded-xl border border-slate-700/80 bg-[#101b2c] px-3 py-2" aria-label="Cele i realizacja">
+    <section className="calendar-panel px-3 py-2" aria-label="Cele i realizacja">
       <div className="flex flex-wrap items-center justify-between gap-2 py-1">
         <h2 className="font-semibold">Cele i realizacja</h2>
         <div className="flex flex-wrap gap-2">
@@ -97,7 +98,7 @@ export function CompanyRoadmap({ companies, prices, records, initialTicker }: {
         {showAll ? "Zwiń listę" : `Pokaż wszystkie (${shown.length})`}
       </button>}
     </section>
-    {related.length > 0 && <details className="rounded-xl border border-slate-700/80 bg-[#101b2c] px-3 py-2">
+    {related.length > 0 && <details className="calendar-panel px-3 py-2">
       <summary className="cursor-pointer text-sm font-medium">Komunikaty produktowe z ostatnich 30 dni · {related.length}</summary>
       <ul className="divide-y divide-slate-700/70">
         {related.map((row) => <li key={row.id} className="py-1 text-sm">
@@ -106,7 +107,7 @@ export function CompanyRoadmap({ companies, prices, records, initialTicker }: {
         </li>)}
       </ul>
     </details>}
-    <CompanyContext ticker={ticker} quote={quote} records={records} />
+    <CompanyContext key={ticker} ticker={ticker} quote={quote} records={records} />
     <div className="flex flex-wrap gap-3 text-xs">
       <Link className={link} href={`/kalendarz/?t=${encodeURIComponent(ticker)}`}>Kalendarz spółki</Link>
       <Link className={link} href={`/proces/?t=${encodeURIComponent(ticker)}`}>Przejdź proces dla tej spółki</Link>
