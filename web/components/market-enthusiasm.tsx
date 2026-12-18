@@ -32,7 +32,7 @@ function Meter({ value, limit, label, breadthSignal = false }: { value: number |
 }
 
 type Day = { d: string; up: number; down: number; flat: number };
-const ranges = [["5", "Tydzień"], ["22", "Miesiąc"], ["66", "Kwartał"], ["252", "Rok"]] as const;
+const ranges = [["30", "30 dni"], ["90", "90 dni"], ["180", "180 dni"], ["360", "360 dni"]];
 const score = (day: Day) => { const n = day.up + day.down + day.flat; return n ? (day.up - day.down) / n * 100 : 0; };
 /** Kolor pola: czerwień przy przewadze spadków, zieleń przy przewadze wzrostów, szarość przy równowadze. */
 function shade(value: number) {
@@ -43,44 +43,35 @@ function shade(value: number) {
 
 function History() {
   const { data } = useJson<{ source: string; days: Day[] }>("enthusiasm.json");
-  const [range, setRange] = useState("22");
+  const [range, setRange] = useState("30");
   const [picked, setPicked] = useState<Day | null>(null);
   if (!data?.days?.length) return <p className="mt-2 text-xs text-slate-400">Historia nastroju pojawi się po pierwszym pełnym cyklu agenta.</p>;
-  const days = data.days.slice(-Number(range));
-  const large = days.length <= 22;
   const weekday = (d: string) => (new Date(d + "T12:00:00Z").getUTCDay() + 6) % 7;
-  // Układ kalendarzowy: kolumna to tydzień, wiersz to dzień tygodnia (pon.–pt.)
-  const weeks: (Day | null)[][] = [];
-  for (const day of days) {
-    const w = weekday(day.d);
-    if (w > 4) continue;
-    if (!weeks.length || weeks.at(-1)!.slice(w).some(Boolean)) weeks.push([null, null, null, null, null]);
-    weeks.at(-1)![w] = day;
-  }
+  // Zakres w dniach kalendarzowych; pola to kolejne sesje (bez weekendów), od najstarszej po lewej do najnowszej po prawej
+  const from = new Date(new Date(data.days.at(-1)!.d + "T12:00:00Z").getTime() - (Number(range) - 1) * 86400000).toISOString().slice(0, 10);
+  const days = data.days.filter((day) => day.d >= from && weekday(day.d) <= 4);
+  const size = days.length <= 25 ? "h-11 w-12 text-[11px]" : days.length <= 70 ? "h-8 w-9 text-[10px]" : "h-4 w-4";
+  const labelled = days.length <= 70;
   const shownDay = picked && days.includes(picked) ? picked : days.at(-1)!;
   const positive = days.filter((day) => score(day) >= 5).length;
   const negative = days.filter((day) => score(day) <= -5).length;
   return <div className="mt-3 space-y-2 border-t border-slate-700/70 pt-2">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-sm font-semibold">Historia nastroju · sesja po sesji</h3>
+      <h3 className="text-sm font-semibold">Historia nastroju · dzień po dniu</h3>
       <div className="flex gap-1 text-xs">{ranges.map(([id, label]) => <button key={id} type="button" aria-pressed={range === id} onClick={() => setRange(id)}
         className="rounded-md border border-slate-700 px-2 py-1 aria-pressed:border-sky-400 aria-pressed:bg-sky-950">{label}</button>)}</div>
     </div>
-    <div className="overflow-x-auto">
-      <div className="flex gap-1" role="group" aria-label="Mapa nastroju: zielone pole to przewaga wzrostów, czerwone – spadków">
-        <div className={`grid shrink-0 grid-rows-5 gap-1 pr-1 text-[10px] text-slate-400 ${large ? "leading-10" : "leading-4"}`}>
-          {["pon.", "wt.", "śr.", "czw.", "pt."].map((name) => <span key={name}>{name}</span>)}
-        </div>
-        {weeks.map((week, index) => <div key={index} className="grid grid-rows-5 gap-1">
-          {week.map((day, row) => day ? <button key={row} type="button" onClick={() => setPicked(day)} aria-pressed={shownDay === day}
-            title={`${shownDate(day.d)} · rośnie ${day.up}, spada ${day.down}`}
-            aria-label={`${shownDate(day.d)}: rośnie ${day.up}, spada ${day.down}, bez zmian ${day.flat}`}
-            className={`${large ? "h-10 w-12 text-[11px]" : "h-4 w-4"} rounded-[3px] font-semibold tabular-nums text-white aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-white`}
-            style={{ background: shade(score(day)) }}>{large ? `${score(day) > 0 ? "+" : ""}${num(score(day), 0)}` : ""}</button>
-            : <span key={row} className={large ? "h-10 w-12" : "h-4 w-4"} />)}
-        </div>)}
-      </div>
+    <div className="flex flex-wrap gap-1" role="group" aria-label="Mapa nastroju dzień po dniu, od lewej do prawej: zielone pole to przewaga wzrostów, czerwone – spadków">
+      {days.map((day) => <button key={day.d} type="button" onClick={() => setPicked(day)} aria-pressed={shownDay === day}
+        title={`${shownDate(day.d)} · rośnie ${day.up}, spada ${day.down}`}
+        aria-label={`${shownDate(day.d)}: rośnie ${day.up}, spada ${day.down}, bez zmian ${day.flat}`}
+        className={`${size} ${weekday(day.d) === 0 ? "ml-1.5 first:ml-0" : ""} rounded-[3px] font-semibold leading-tight tabular-nums text-white aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-white`}
+        style={{ background: shade(score(day)) }}>
+        {labelled && <>{score(day) > 0 ? "+" : ""}{num(score(day), 0)}</>}
+        {days.length <= 25 && <span className="block text-[9px] font-normal opacity-80">{day.d.slice(8)}.{day.d.slice(5, 7)}</span>}
+      </button>)}
     </div>
+    <div className="flex justify-between text-[10px] text-slate-400"><span>← {shownDate(days[0].d)}</span><span>{shownDate(days.at(-1)!.d)} →</span></div>
     <p className="text-xs text-slate-300">
       <b className="text-slate-100">{shownDate(shownDay.d)}</b> · <span className="text-emerald-300">{shownDay.up} rosło</span> · <span className="text-rose-300">{shownDay.down} spadało</span> · {shownDay.flat} bez zmian
       {" "}· w okresie: {positive} sesji z przewagą wzrostów, {negative} z przewagą spadków, {days.length - positive - negative} wyrównanych
