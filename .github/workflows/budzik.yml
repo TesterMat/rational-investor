@@ -1,0 +1,40 @@
+name: Budzik (uruchamia agenta co 15 minut, 24/7)
+
+# Harmonogram GitHuba (cron) bywa opóźniany o godziny. Ten proces czeka 14 minut, uruchamia agenta
+# i wznawia sam siebie, więc agent pracuje całą dobę. Nowe uruchomienie budzika anuluje poprzednie,
+# dlatego zawsze działa tylko jeden łańcuch. Cron poniżej jedynie wznawia łańcuch, gdyby się przerwał.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "9 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/budzik.yml"
+
+concurrency:
+  group: budzik
+  cancel-in-progress: true
+
+permissions:
+  actions: write
+
+jobs:
+  budzik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Czekaj 14 minut
+        run: sleep 840
+      - name: Uruchom agenta
+        run: |
+          # dni robocze 05-22 UTC: pełny cykl rynkowy; poza tym tylko rejestr technologii
+          H=$((10#$(date -u +%H))); D=$(date -u +%u)
+          if [ "$D" -le 5 ] && [ "$H" -ge 5 ] && [ "$H" -le 22 ]; then TECH=false; else TECH=true; fi
+          gh workflow run rational-investor.yml --repo "$REPO" --ref main -f tech_only=$TECH
+      - name: Wznów budzik
+        run: gh workflow run budzik.yml --repo "$REPO" --ref main

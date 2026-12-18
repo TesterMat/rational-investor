@@ -23,6 +23,10 @@ on:
         description: "Skanuj także poza oknem czasowym"
         type: boolean
         default: false
+      tech_only:
+        description: "Tylko rejestr technologii (noc i weekend)"
+        type: boolean
+        default: false
 
 concurrency:
   group: rational-investor
@@ -84,7 +88,7 @@ jobs:
           PUBLIC_EXPORT: "1"   # strona jest publiczna: bez kwot z planu kupna
           BRIEFING: ${{ inputs.briefing }}
           FORCE_SCAN: ${{ inputs.force_scan }}
-          TECH_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule != '2,17,32,47 5-22 * * 1-5' }}
+          TECH_ONLY: ${{ inputs.tech_only == true || (github.event_name == 'schedule' && github.event.schedule != '2,17,32,47 5-22 * * 1-5') }}
         run: |
           if [ "$TECH_ONLY" = "true" ] && [ -s site_data/data/latest.json ] && [ -s state/cycle_state.json ]; then
             python -m market_reporter --mode tech-radar --data site_data/data/latest.json
