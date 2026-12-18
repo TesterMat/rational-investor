@@ -428,8 +428,7 @@ function Inner() {
           ) : <p className="text-sm text-neutral-500">Brak Twojej wyceny tej spółki. Ustaw założenia, a wartości pojawią się jako linie na wykresie.</p>}
           {overlay.avg && <p className="mt-3 text-sm">Twoja średnia cena zakupu: <b>{num(overlay.avg)}</b>{price ? <span className={tone(price / overlay.avg - 1)}> ({pct((price / overlay.avg - 1) * 100, 1)})</span> : null}</p>}
           <p className="mt-3 flex flex-wrap gap-x-4 text-sm">
-            <Link className="text-sky-400" href="/decyzja/">Karta decyzji →</Link>
-            <Link className="text-sky-400" href="/portfel/">Moja pozycja →</Link>
+            <Link className="text-sky-400" href={`/proces/?t=${encodeURIComponent(t)}`}>Proces dla tej spółki →</Link>
           </p>
           <Src>Linie wyceny pokazują Twoje dzisiejsze założenia – nie są historyczną wartością spółki. Wyceny z przeszłości nie odtwarzamy, bo wymagałoby to wiedzy dostępnej tylko dziś.</Src>
         </Card>
@@ -494,7 +493,7 @@ function MyPosition({ ticker, price, cur }: { ticker: string; price: number | nu
   useEffect(() => {
     try { const p = JSON.parse(localStorage.getItem("portfel") || "null") as Portfolio | null; setPos(p?.positions?.find((x) => x.ticker === ticker && x.qty > 0) || null); } catch { setPos(null); }
   }, [ticker]);
-  if (!pos) return <Card title="Moja pozycja"><p className="text-sm text-neutral-400">Nie masz zapisanej pozycji w {ticker}. <Link className="text-sky-400" href="/portfel/">Dodaj w Portfelu →</Link></p></Card>;
+  if (!pos) return <Card title="Moja pozycja"><p className="text-sm text-neutral-400">Nie masz zapisanej pozycji w {ticker}.</p></Card>;
   const result = price != null ? (price - pos.avg) * pos.qty : null;
   return (
     <Card title="Moja pozycja">

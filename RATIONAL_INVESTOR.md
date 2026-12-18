@@ -313,3 +313,15 @@ Mapa dostawca → branża → odbiorca: kto poza branżą technologiczną używa
 - Proces ma trzy kroki (Fakty, Plany, Rynek); kroki „Teza” i „Decyzja” usunięto na życzenie użytkownika. Krok Fakty pokazuje na jednej stronie fakty, terminy, wykres i przepływ pieniędzy.
 - Rynek dziś: mapa rynku pod wskaźnikiem nastroju, potem tabela zmian kursów wszystkich spółek.
 - Budzik uruchamia agenta co około 5 minut; rejestr technologii odświeża się, gdy od ostatniego odczytu minęły 4 minuty.
+
+## Entuzjazm w czasie, filtr decyzji i roadmapa jako oś
+
+- **Entuzjazm rynku** pokazuje kafelki (ile spółek rośnie, spada, bez zmian) oraz mapę przeszłych sesji
+  z wyborem zakresu (tydzień, miesiąc, kwartał, rok). Dane: `data/enthusiasm.json`, liczone w pełnym cyklu
+  agenta z dziennych zamknięć każdej spółki (`market_reporter/enthusiasm.py`). To opis przeszłości, nie prognoza.
+- **Proces** ma cztery kroki: Fakty, Plany, Rynek, Filtr. Filtr to lista kontrolna przeciw nieracjonalnym
+  decyzjom; zapis tylko w przeglądarce użytkownika.
+- **„Warto sprawdzić”** to znacznik w tabeli zmian kursów (spółka ma dziś publikację lub termin ze źródła).
+- Usunięte ekrany: Ameryka Północna, Decyzja i dziennik, Portfel, Sygnały, Zmienność, Alerty, Obserwowane spółki.
+- **Roadmapy** są osią od lewej do prawej: po lewej pozycje udostępnione (według daty komunikatu), za znacznikiem
+  „Dziś” zapowiedzi i cele w terminach podanych przez spółkę, na końcu kolumna „Bez terminu”. Dat nie dopisujemy.

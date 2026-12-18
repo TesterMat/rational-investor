@@ -16,7 +16,7 @@ export function CapitalRow({ data }: { data: Data | null }) {
   const age = data?.meta ? Math.max(0, (Date.now() - Date.parse(data.meta.generated_at)) / 60000) : null;
   return (
     <section className="grid grid-cols-2 gap-3 rounded-2xl border border-neutral-800 bg-neutral-900 p-4 md:grid-cols-4">
-      <Stat label="Kapitał" value={empty ? "—" : `${num(total, 0)} zł`} sub={!empty ? undefined : !fx && (p.cashPln || p.positions.length) ? <span className="text-amber-400">brak kursu USD/PLN</span> : <Link className="text-sky-400" href="/portfel/">uzupełnij portfel →</Link>} />
+      <Stat label="Kapitał" value={empty ? "—" : `${num(total, 0)} zł`} sub={!empty ? undefined : !fx && (p.cashPln || p.positions.length) ? <span className="text-amber-400">brak kursu USD/PLN</span> : "brak danych portfela"} />
       <Stat label="Gotówka" value={empty ? "—" : `${num(cash, 0)} zł`} />
       <Stat label="Ekspozycja na akcje" value={empty ? "—" : `${num((1 - cash / total) * 100, 1)}%`} />
       <Stat label="Monitoring" value={age == null ? "brak danych" : age <= 30 ? "działa" : "przerwa"} cls={age != null && age <= 30 ? "text-emerald-400" : "text-amber-400"}

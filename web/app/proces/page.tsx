@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CompanyEnthusiasm } from "@/components/market-enthusiasm";
-import { CompanyContext, ResearchQueue } from "@/components/company-facts";
+import { CompanyContext } from "@/components/company-facts";
+import { DecisionFilter } from "@/components/decision-filter";
 import { Page } from "@/components/ui";
 import roadmap from "@/lib/company-roadmap.json";
 import { useData, useStored } from "@/lib/data";
@@ -16,6 +17,7 @@ const steps = [
   ["Fakty", "Co nowego w spółce?"],
   ["Plany", "Co zapowiedziano i co już działa?"],
   ["Rynek", "Jak zachował się kurs?"],
+  ["Filtr", "Czy na pewno rozumiem, co się dzieje?"],
 ] as const;
 const action = "rounded-md border border-sky-800 bg-sky-950 px-3 py-1.5 text-sm text-sky-100 hover:border-sky-500 disabled:opacity-40";
 const link = "text-sm text-sky-300 underline decoration-sky-300/50 underline-offset-2";
@@ -49,8 +51,6 @@ function Process() {
   const today = warsawDay();
 
   return <Page title="Proces inwestora">
-    {step === 0 && tech && <ResearchQueue records={tech.records} companies={companies} selected={ticker}
-      onSelect={(id) => { selectStep(id, 0); }} />}
     <div className={`${frame} space-y-2`}>
       <label className="flex items-center gap-2 text-sm">Spółka
         <select value={ticker} disabled={!ids.length} className="!w-auto min-w-0 max-w-full" onChange={(e) => {
@@ -60,7 +60,7 @@ function Process() {
           {ids.map((id) => <option key={id} value={id}>{companies[id].name}{!id.includes(":") && ` (${id})`}</option>)}
         </select>
       </label>
-      <ol className="grid grid-cols-3 gap-1">
+      <ol className="grid grid-cols-4 gap-1">
         {steps.map(([title], index) => <li key={title}>
           <button type="button" aria-current={index === step ? "step" : undefined} onClick={() => selectStep(ticker, index)}
             className="w-full rounded-md border border-slate-700 px-0.5 py-1 text-[11px] text-slate-200 aria-[current=step]:border-sky-400 aria-[current=step]:bg-sky-950 sm:text-sm">
@@ -101,6 +101,7 @@ function Process() {
           <Link className={link} href="/trendy/">Nastroje i zmienność rynku</Link>
         </div>
       </>}
+      {step === 3 && <DecisionFilter />}
     </section>
     <div className="flex justify-between gap-2">
       {step > 0 ? <button type="button" className={action} onClick={() => selectStep(ticker, step - 1)}>Wstecz</button> : <span />}

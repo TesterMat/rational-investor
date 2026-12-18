@@ -4,11 +4,11 @@ import { useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useState, type ReactNode } from "react";
 import { CompanyRoadmap } from "@/components/company-roadmap";
 import { CompanyEnthusiasm, MarketEnthusiasm } from "@/components/market-enthusiasm";
-import { CompanyContext, ResearchQueue } from "@/components/company-facts";
+import { CompanyContext } from "@/components/company-facts";
+import { researchQueue } from "@/lib/company-facts";
 import { CalendarDate } from "@/components/calendar-date";
 import { Page } from "@/components/ui";
 import { CompanyNetwork } from "@/components/company-network";
-import { TechNorthAmerica } from "@/components/tech-north-america";
 import { TechTrade, tradeCalendar } from "@/components/tech-trade";
 import { TechMap, continentOf } from "@/components/tech-map";
 import { termIcs, type Application, type TechSource } from "@/lib/techradar";
@@ -244,7 +244,8 @@ function Market({ companies, prices, records, relationships, day, children }: {
   companies: Record<string, TechCompany>; prices: WorldRow[]; records: Publication[]; relationships: Relationship[]; day: string;
   children?: ReactNode;
 }) {
-  const [moves, setMoves] = useState<"up" | "down">("up");
+  const [moves, setMoves] = useState<"up" | "down" | "check">("up");
+  const reasons = new Map(researchQueue(records, companies, day).map((pick) => [pick.ticker, pick]));
   const [allMoves, setAllMoves] = useState(false);
   const [sort, setSort] = useState("name");
   const [continent, setContinent] = useState("");
@@ -277,7 +278,7 @@ function Market({ companies, prices, records, relationships, day, children }: {
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
           <h2 id="price-moves" className="font-semibold">Zmiany kursów · wszystkie spółki <span className="text-xs font-normal text-slate-300">({values.length})</span></h2>
           <div className="flex gap-1 text-xs">
-            {([["up", "Największe wzrosty"], ["down", "Największe spadki"]] as const).map(([id, label]) =>
+            {([["up", "Największe wzrosty"], ["down", "Największe spadki"], ["check", `Warto sprawdzić (${reasons.size})`]] as const).map(([id, label]) =>
               <button key={id} type="button" aria-pressed={moves === id} onClick={() => setMoves(id)}
                 className="rounded-md border border-slate-700 px-2 py-1 aria-pressed:border-sky-400 aria-pressed:bg-sky-950">{label}</button>)}
           </div>
@@ -291,11 +292,16 @@ function Market({ companies, prices, records, relationships, day, children }: {
             <th scope="col" className="w-20 px-3 py-1 text-right">Zmiana d/d</th>
           </tr></thead>
           <tbody className="divide-y divide-slate-700/60 border-t border-slate-700/60">
-            {values.slice().sort((a, b) => moves === "up" ? (b.change_pct ?? 0) - (a.change_pct ?? 0) : (a.change_pct ?? 0) - (b.change_pct ?? 0))
-              .slice(0, allMoves ? undefined : 10).map((row, index) => <tr key={row.ticker} className="hover:bg-slate-700/25">
+            {values.filter((row) => moves !== "check" || reasons.has(row.ticker))
+              .sort((a, b) => moves === "down" ? (a.change_pct ?? 0) - (b.change_pct ?? 0) : (b.change_pct ?? 0) - (a.change_pct ?? 0))
+              .slice(0, allMoves || moves === "check" ? undefined : 10).map((row, index) => <tr key={row.ticker} className="hover:bg-slate-700/25">
                 <td className="px-2 py-1 text-right text-xs tabular-nums text-slate-400">{index + 1}</td>
                 <th scope="row" className="truncate px-2 py-1 font-medium">
                   <Link className="text-sky-200 hover:underline" href={`/proces/?t=${encodeURIComponent(row.ticker)}`}>{row.name}</Link>
+                  {reasons.has(row.ticker) && <a href={reasons.get(row.ticker)!.row.url} target="_blank" rel="noreferrer"
+                    title={`${reasons.get(row.ticker)!.row.kind === "event" ? "Termin" : "Komunikat"}: ${reasons.get(row.ticker)!.row.title}`}
+                    className="ml-2 rounded-full border border-amber-400/60 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">warto sprawdzić</a>}
+                  {moves === "check" && <span className="block truncate text-[11px] font-normal text-slate-300">{reasons.get(row.ticker)!.row.title}</span>}
                 </th>
                 <td className="hidden truncate px-2 py-1 text-xs text-slate-300 sm:table-cell">{row.sector}</td>
                 <td className="truncate px-2 py-1 text-right tabular-nums">{num(row.price)} {row.currency}</td>
@@ -304,8 +310,8 @@ function Market({ companies, prices, records, relationships, day, children }: {
           </tbody>
         </table>
         <div className="flex flex-wrap justify-between gap-2 border-t border-slate-700/70 px-3 py-1.5 text-xs text-slate-300">
-          <span>Zmiana względem poprzedniego zamknięcia. Rynki mają różne godziny sesji; notowania są opóźnione.</span>
-          {values.length > 10 && <button type="button" className={link} onClick={() => setAllMoves(!allMoves)}>{allMoves ? "Pokaż 10" : `Pokaż wszystkie (${values.length})`}</button>}
+          <span>Zmiana względem poprzedniego zamknięcia; notowania są opóźnione. „Warto sprawdzić” oznacza tylko, że spółka ma dzisiejszy komunikat, termin albo ważny dokument z ostatnich 7 dni.</span>
+          {values.length > 10 && moves !== "check" && <button type="button" className={link} onClick={() => setAllMoves(!allMoves)}>{allMoves ? "Pokaż 10" : `Pokaż wszystkie (${values.length})`}</button>}
         </div>
       </section>}
       {children}
@@ -685,7 +691,6 @@ function Inner({ initial }: { initial: View }) {
       {initial === "market" && <>
         <MarketEnthusiasm prices={prices} source={data?.world?.source || "Yahoo Finance"} />
         <Market companies={companies} prices={prices} records={publications} relationships={relationships} day={today}>
-          {tech && <ResearchQueue records={publications} companies={companies} />}
           {tech && <DailyFocus companies={companies} records={publications} sources={tech.sources} checked={tech.generated_at} relationships={relationships} />}
         </Market>
       </>}
@@ -718,7 +723,6 @@ function Inner({ initial }: { initial: View }) {
       {initial === "trade" && <TechTrade initialPlace={params.get("kraj") || ""} latest={publications.filter((row) => row.source === "BIS · Federal Register")} />}
       {initial === "roadmaps" && Object.keys(companies).length > 0 &&
         <CompanyRoadmap companies={companies} prices={prices} records={publications} initialTicker={ticker} />}
-      {initial === "northAmerica" && <TechNorthAmerica companies={companies} prices={prices} records={publications} />}
       {initial === "calendar" && <Calendar records={[...publications, ...tradeCalendar]} companies={companies} today={today} ticker={ticker} relationships={relationships} />}
       {initial !== "trade" && tech && <details className={`${panel} px-3 py-1.5 text-xs`}>
         <summary className="cursor-pointer">Stan źródeł · sprawdzano {shownDate(tech.generated_at)}</summary>

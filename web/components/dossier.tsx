@@ -52,7 +52,6 @@ export function Dossier({ data }: { data: Data | null }) {
       <p className="mt-3 flex flex-wrap gap-x-4 text-sm">
         <Link className="text-sky-400" href={`/publikacje/?t=${encodeURIComponent(ticker)}`}>Publikacje spółki →</Link>
         <Link className="text-sky-400" href={`/wykres/?t=${ticker}`}>Wykres →</Link>
-        <Link className="text-sky-400" href="/portfel/">Scenariusze strat w portfelu →</Link>
       </p>
       <Src>Alternatywą zawsze jest pozostanie w gotówce. Agent nie zna Twojego portfela ani horyzontu (są zapisane tylko w tej przeglądarce) – uwzględnij je sam w liście kontrolnej poniżej.</Src>
     </Card>

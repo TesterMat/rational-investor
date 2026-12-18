@@ -62,7 +62,7 @@ export function researchQueue(records: Publication[], companies: Record<string, 
     if (picked.has(entry.ticker) || sources.has(entry.row.url)) continue;
     picked.set(entry.ticker, entry);
     sources.add(entry.row.url);
-    if (picked.size === 6) break;
+    if (picked.size === 20) break;
   }
   return [...picked.values()];
 }

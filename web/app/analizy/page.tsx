@@ -111,7 +111,7 @@ export default function Today() {
         ) : <NoData what="kalendarz" />}
       </Card>
 
-      <Card title="Ostatnie alerty" right={<Link className="text-sm text-sky-400" href="/alerty/">Wszystkie →</Link>}>
+      <Card title="Ostatnie alerty">
         {data?.alerts?.length ? (
           <ul className="space-y-3 text-sm">
             {data.alerts.slice(0, 3).map((a, i) => (

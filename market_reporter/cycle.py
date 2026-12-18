@@ -12,7 +12,7 @@ import os
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import (briefing, calendar_events, charlie, config, decision, fundamentals, intraday, llm, techradar, market, news, outbox, plan, price_alerts,
+from . import (briefing, calendar_events, charlie, config, decision, enthusiasm, fundamentals, intraday, llm, techradar, market, news, outbox, plan, price_alerts,
                scanner, sec, value_alerts, volatility, world)
 from .radar import run as radar
 
@@ -187,6 +187,7 @@ def run(now: datetime, state: dict, deliver, data_path: Path, force_slot: str | 
         world.update(now, state, chart_dir=data_path.parent / "charts")
         merged = {**world.quotes(state), **quotes}
         intraday.update(now, state, data_path.parent / "intraday", sorted(set(merged) | world.tickers()))
+        enthusiasm.update(now, data_path.parent / "charts", data_path.with_name("enthusiasm.json"))
         for subject, text in plan.check(now, merged, state):
             deliver(subject, text, link=outbox.link(ticker=subject.replace("Poziom kupna: ", "").split(":")[0].split()[0]))
             state["alerts"] = ([{"time": now.isoformat(), "text": text, "signal": None}] + state.get("alerts", []))[:MAX_ALERTS]
