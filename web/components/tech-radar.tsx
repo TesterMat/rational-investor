@@ -178,7 +178,7 @@ function DailyFocus({ companies, records, sources, checked, relationships }: {
       <thead className="text-xs text-slate-300"><tr>
         <th scope="col" className="w-[30%] px-2 py-1.5 sm:w-1/4">Spółka / branża</th>
         <th scope="col" className="px-2 py-1.5">Co się wydarzyło</th>
-        <th scope="col" className="hidden w-44 px-2 py-1.5 text-right sm:table-cell">Publikacja</th>
+        <th scope="col" className="hidden w-56 px-2 py-1.5 text-right sm:table-cell">Publikacja</th>
       </tr></thead>
       <tbody className="divide-y divide-slate-700/70 border-t border-slate-700/70">
         {[...grouped].map(([key, rows]) => {
@@ -202,20 +202,23 @@ function DailyFocus({ companies, records, sources, checked, relationships }: {
                 </button>
               </td>
               <td className="hidden truncate px-2 py-2 text-right text-xs text-slate-300 sm:table-cell">
-                <time dateTime={first.published_at || undefined}>{shownDate(first.published_at || today)}</time>
+                <time dateTime={first.published_at || undefined}>
+                  {shownDate(warsawDay(first.published_at || today))}
+                  {" · "}{first.published_at && first.published_at.length > 10 ? hours.format(new Date(first.published_at)) : "bez godziny"}
+                </time>
               </td>
             </tr>
             <tr id={`focus-${first.id}`} hidden={expanded !== key}>
               <td colSpan={3} className="bg-[#0d1728] px-3 py-2">
                 <ul className="divide-y divide-slate-700/60">
-                  {rows.map((row) => <li key={row.id} className="space-y-1 py-2">
+                  {rows.map((row, index) => <li key={row.id} className="space-y-1 py-2">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                       <strong>{row.title}</strong>
                       <span className="text-xs text-sky-200">{row.focus_kind && focusTypes[row.focus_kind]}</span>
                     </div>
                     {row.detail && <p className="text-slate-200">{row.detail}</p>}
                     <p className="flex flex-wrap gap-x-2 text-xs text-slate-300">
-                      {row.published_at && <time dateTime={row.published_at}>
+                      {row.published_at && <time dateTime={row.published_at} className={index === 0 ? "sm:hidden" : undefined}>
                         {shownDate(row.published_at)}{row.published_at.length === 10 && " · bez godziny"}
                       </time>}
                       <PublisherLink row={row} />
