@@ -325,3 +325,9 @@ Mapa dostawca → branża → odbiorca: kto poza branżą technologiczną używa
 - Usunięte ekrany: Ameryka Północna, Decyzja i dziennik, Portfel, Sygnały, Zmienność, Alerty, Obserwowane spółki.
 - **Roadmapy** są osią od lewej do prawej: po lewej pozycje udostępnione (według daty komunikatu), za znacznikiem
   „Dziś” zapowiedzi i cele w terminach podanych przez spółkę, na końcu kolumna „Bez terminu”. Dat nie dopisujemy.
+
+## Raport o spółce z mapy przepływu pieniędzy
+
+Przy każdej spółce z katalogu w mapie „Przepływ pieniędzy” jest przycisk „+ Raport”. Dodaje on spółkę do listy pod mapą:
+opis działalności (`web/lib/company-profiles.json`, ogólny opis redakcyjny), kurs, wykres z 90 dni, ostatnie fakty i terminy.
+Raporty układają się jeden pod drugim, lista jest zapisana tylko w przeglądarce. Raport nie zawiera ocen ani zaleceń.
