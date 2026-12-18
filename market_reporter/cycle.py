@@ -76,9 +76,13 @@ def refresh_slow(state: dict, now: datetime, force: bool = False) -> None:
         state["companies"] = companies
         state["refreshed"]["companies"] = now.isoformat()
     # brak wydarzeń typu "index" = stan sprzed dodania terminów z reguł: odśwież od razu
-    if force or _stale(state, "calendar", now) or not any(e.get("type") == "index" for e in state.get("calendar", [])):
+    # dodany klucz Alpha Vantage ma zadziałać od razu, a nie dopiero przy kolejnym planowym odświeżeniu
+    new_key = bool(os.environ.get("ALPHAVANTAGE_API_KEY")) and not any("Alpha Vantage" in name for name in status)
+    if force or new_key or _stale(state, "calendar", now) or not any(e.get("type") == "index" for e in state.get("calendar", [])):
         events, cal_status = calendar_events.fetch_calendar(
             now, list(dict.fromkeys([c["ticker"] for c in config.WATCHLIST] + world.stock_tickers())))
+        for name in [name for name in status if name.startswith("Debiuty giełdowe")]:
+            del status[name]  # status drugiego dostawcy debiutów nie może zostać po przełączeniu
         status.update(cal_status)
         if events:
             state["calendar"] = events
