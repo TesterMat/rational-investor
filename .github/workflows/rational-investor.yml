@@ -63,7 +63,6 @@ jobs:
       - name: Cykl agenta (skan, odprawa, eksport danych)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           ALPACA_OVERNIGHT_KEY_ID: ${{ secrets.ALPACA_OVERNIGHT_KEY_ID }}
           ALPACA_OVERNIGHT_SECRET_KEY: ${{ secrets.ALPACA_OVERNIGHT_SECRET_KEY }}
           ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}

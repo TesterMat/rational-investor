@@ -158,7 +158,6 @@ ale też, czy ich działania i wyniki to potwierdzają.
 2. **Settings → Pages → Source: GitHub Actions.**
 3. **Settings → Secrets and variables → Actions → Secrets:**
    - `ANTHROPIC_API_KEY` – analiza AI;
-   - `SEC_USER_AGENT` – SEC wymaga nazwy i e-maila, np. `RationalInvestor twoj@email.pl`;
    - Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (najlepszy do alertów);
    - albo e-mail: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `REPORT_EMAIL_TO`.
 4. Opcjonalnie: sekret `YOUTUBE_API_KEY`; **Variables** → `ALERT_MIN_CONFIDENCE` (domyślnie 60),
@@ -300,5 +299,5 @@ Bez wycen, ocen, prognoz i rekomendacji. Dotychczasowy pulpit jest pod `/analizy
 - Terminy powstają tylko z ogłoszenia wydawcy (data w tytule komunikatu); szacunki agregatorów i reguły zwyczajowe ich nie tworzą.
 - Streszczenie to opis z kanału wydawcy po odfiltrowaniu zdań z oceną, ceną docelową, prognozą kursu lub prawdopodobieństwem.
 - Podłączone kanały (potwierdzone odczytem 17.12.2026): Nvidia, AMD, Apple, Arm, Google, Microsoft, Amazon, Meta, OpenAI, Cloudflare.
-- Niepodłączone: Micron IR, Intel, SIA, podcasty i research banków, raporty branżowe (brak potwierdzonego kanału), SEC (wymaga `SEC_USER_AGENT`).
+- Niepodłączone: Micron IR, Intel, SIA, podcasty i research banków, raporty branżowe (brak potwierdzonego kanału), SEC EDGAR (serwer odrzuca zapytania bez danych kontaktowych; na razie pominięte).
 - Nie zrobiono: komunikatów operatorów indeksów, czasu z godziną i strefą wydawcy dla terminów (jest tylko dzień), testów interfejsu.
