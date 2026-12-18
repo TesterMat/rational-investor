@@ -1,11 +1,11 @@
 // Service worker: aplikacja działa offline (ostatnia wersja), dane zawsze najpierw z sieci.
-const CACHE = "ri-v1";
+const CACHE = "ri-v2";
 self.addEventListener("install", (e) => self.skipWaiting());
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Rational Investor", { body: d.body || "", data: { url: d.url || "./alerty/" }, icon: "./icon.svg" }));
+  e.waitUntil(self.registration.showNotification(d.title || "Rational Investor", { body: d.body || "", data: { url: d.url || "./" }, icon: "./icon.svg" }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
