@@ -23,9 +23,9 @@ from . import config, world
 
 log = logging.getLogger(__name__)
 SCHEMA = 1
-EXPORT_REVISION = 9
+EXPORT_REVISION = 10
 CONFIG = Path(__file__).parent / "techradar_sources.json"
-REFRESH = timedelta(minutes=14)
+REFRESH = timedelta(minutes=4)
 KEEP_DAYS = 90
 UA = {"User-Agent": "RationalInvestor/1.0 (RSS reader)"}
 NY = ZoneInfo("America/New_York")

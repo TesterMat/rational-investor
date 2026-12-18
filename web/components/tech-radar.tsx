@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Fragment, Suspense, useState } from "react";
+import { Fragment, Suspense, useState, type ReactNode } from "react";
 import { CompanyRoadmap } from "@/components/company-roadmap";
 import { CompanyEnthusiasm, MarketEnthusiasm } from "@/components/market-enthusiasm";
 import { CompanyContext, ResearchQueue } from "@/components/company-facts";
@@ -11,7 +11,8 @@ import { CompanyNetwork } from "@/components/company-network";
 import { TechNorthAmerica } from "@/components/tech-north-america";
 import { TechTrade, tradeCalendar } from "@/components/tech-trade";
 import { TechMap, continentOf } from "@/components/tech-map";
-import { termIcs, type TechSource } from "@/lib/techradar";
+import { termIcs, type Application, type TechSource } from "@/lib/techradar";
+import { CashFlow } from "@/components/cash-flow";
 import { TechChart } from "@/components/tech-chart";
 import { num, pct, tone, useData, type WorldRow } from "@/lib/data";
 import {
@@ -239,9 +240,12 @@ function DailyFocus({ companies, records, sources, checked, relationships }: {
   </section>;
 }
 
-function Market({ companies, prices, records, relationships, day }: {
+function Market({ companies, prices, records, relationships, day, children }: {
   companies: Record<string, TechCompany>; prices: WorldRow[]; records: Publication[]; relationships: Relationship[]; day: string;
+  children?: ReactNode;
 }) {
+  const [moves, setMoves] = useState<"up" | "down">("up");
+  const [allMoves, setAllMoves] = useState(false);
   const [sort, setSort] = useState("name");
   const [continent, setContinent] = useState("");
   const [country, setCountry] = useState("");
@@ -256,20 +260,10 @@ function Market({ companies, prices, records, relationships, day }: {
   const today = records.filter((item) => item.published_at && warsawDay(item.published_at) === day && item.kind !== "event" &&
     ((!continent && !country) || item.companies.some((id) => companies[id] && inLocation(companies[id]))));
   const values = prices.filter((row) => row.change_pct != null && inLocation(row));
-  const biggest = values.filter((row) => (row.change_pct ?? 0) > 0).sort((a, b) => (b.change_pct ?? 0) - (a.change_pct ?? 0)).slice(0, 3);
-  const selectCompany = (id: string) => {
-    const row = document.getElementById(`tech-company-${id}`);
-    const group = row?.closest("details");
-    if (group) group.open = true;
-    setFocus(id);
-    row?.querySelector("button")?.focus({ preventScroll: true });
-    row?.scrollIntoView({ block: "nearest", behavior: "instant" });
-  };
-  const weakest = values.filter((row) => (row.change_pct ?? 0) < 0).sort((a, b) => (a.change_pct ?? 0) - (b.change_pct ?? 0)).slice(0, 3);
 
   return (
     <div className="space-y-2">
-      <details className={`${panel} px-3 py-1.5`}>
+      <details className={`${panel} px-3 py-1.5`} open>
         <summary className="cursor-pointer text-sm font-medium">Mapa rynku{(country || continent) && ` · ${country || continent}`}</summary>
         <div className="pt-1">
       <TechMap prices={prices} countries={countries} continent={continent} country={country} select={(area, place) => {
@@ -279,6 +273,42 @@ function Market({ companies, prices, records, relationships, day }: {
       }} />
         </div>
       </details>
+      {values.length > 0 && <section className={panel} aria-labelledby="price-moves">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+          <h2 id="price-moves" className="font-semibold">Zmiany kursów · wszystkie spółki <span className="text-xs font-normal text-slate-300">({values.length})</span></h2>
+          <div className="flex gap-1 text-xs">
+            {([["up", "Największe wzrosty"], ["down", "Największe spadki"]] as const).map(([id, label]) =>
+              <button key={id} type="button" aria-pressed={moves === id} onClick={() => setMoves(id)}
+                className="rounded-md border border-slate-700 px-2 py-1 aria-pressed:border-sky-400 aria-pressed:bg-sky-950">{label}</button>)}
+          </div>
+        </div>
+        <table className="w-full table-fixed text-left text-sm">
+          <thead className="text-xs text-slate-300"><tr>
+            <th scope="col" className="w-8 px-2 py-1 text-right">#</th>
+            <th scope="col" className="px-2 py-1">Spółka</th>
+            <th scope="col" className="hidden w-1/4 px-2 py-1 sm:table-cell">Branża</th>
+            <th scope="col" className="w-[26%] px-2 py-1 text-right sm:w-32">Kurs</th>
+            <th scope="col" className="w-20 px-3 py-1 text-right">Zmiana d/d</th>
+          </tr></thead>
+          <tbody className="divide-y divide-slate-700/60 border-t border-slate-700/60">
+            {values.slice().sort((a, b) => moves === "up" ? (b.change_pct ?? 0) - (a.change_pct ?? 0) : (a.change_pct ?? 0) - (b.change_pct ?? 0))
+              .slice(0, allMoves ? undefined : 10).map((row, index) => <tr key={row.ticker} className="hover:bg-slate-700/25">
+                <td className="px-2 py-1 text-right text-xs tabular-nums text-slate-400">{index + 1}</td>
+                <th scope="row" className="truncate px-2 py-1 font-medium">
+                  <Link className="text-sky-200 hover:underline" href={`/proces/?t=${encodeURIComponent(row.ticker)}`}>{row.name}</Link>
+                </th>
+                <td className="hidden truncate px-2 py-1 text-xs text-slate-300 sm:table-cell">{row.sector}</td>
+                <td className="truncate px-2 py-1 text-right tabular-nums">{num(row.price)} {row.currency}</td>
+                <td className={`px-3 py-1 text-right font-semibold tabular-nums ${tone(row.change_pct)}`}>{pct(row.change_pct)}</td>
+              </tr>)}
+          </tbody>
+        </table>
+        <div className="flex flex-wrap justify-between gap-2 border-t border-slate-700/70 px-3 py-1.5 text-xs text-slate-300">
+          <span>Zmiana względem poprzedniego zamknięcia. Rynki mają różne godziny sesji; notowania są opóźnione.</span>
+          {values.length > 10 && <button type="button" className={link} onClick={() => setAllMoves(!allMoves)}>{allMoves ? "Pokaż 10" : `Pokaż wszystkie (${values.length})`}</button>}
+        </div>
+      </section>}
+      {children}
       <section aria-label="Branże" className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-xl font-semibold">Branże</h2>
@@ -370,25 +400,12 @@ function Market({ companies, prices, records, relationships, day }: {
         </div> : <p className="text-sm text-slate-300">Brak spółek w katalogu dla tego wyboru.</p>}
         {prices.length > 0 && <p className="text-xs text-slate-300">Średnia obejmuje spółki z dostępną zmianą d/d. Rynki mają różne godziny sesji.</p>}
       </section>
-      {values.length > 0 && <details className={`${panel} px-3 py-1.5`}>
-        <summary className="cursor-pointer text-sm font-medium">Największe zmiany kursów</summary>
-        <div className="grid gap-3 pt-1 sm:grid-cols-2">
-          {([["Największe wzrosty", biggest], ["Największe spadki", weakest]] as const).map(([label, rows]) => (
-            <div key={label}>
-              <h3 className="mb-1 text-sm font-medium text-slate-300">{label}</h3>
-              <ul>{rows.map((row) => <li key={row.ticker} className="flex justify-between gap-3 py-1 text-sm">
-                <button type="button" className="text-left text-sky-200 hover:underline" onClick={() => selectCompany(row.ticker)}>{row.name}</button><span className={`shrink-0 tabular-nums ${tone(row.change_pct)}`}>{pct(row.change_pct)}</span>
-              </li>)}</ul>
-            </div>
-          ))}
-        </div>
-      </details>}
     </div>
   );
 }
 
-function RelationshipMap({ rows, companies, records, ticker }: {
-  rows: Relationship[]; companies: Record<string, TechCompany>; records: Publication[]; ticker: string;
+function RelationshipMap({ rows, companies, records, ticker, applications }: {
+  rows: Relationship[]; companies: Record<string, TechCompany>; records: Publication[]; ticker: string; applications: Application[];
 }) {
   const [focus, setFocus] = useState(ticker);
   const [sector, setSector] = useState("");
@@ -445,6 +462,7 @@ function RelationshipMap({ rows, companies, records, ticker }: {
       <summary className="cursor-pointer text-sm font-medium">Mapa powiązań</summary>
       <CompanyNetwork focus={graphFocus} rows={shown} companies={companies} onFocus={selectCompany} />
     </details>}
+    {graphFocus && <CashFlow focus={graphFocus} companies={companies} relationships={rows} applications={applications} onFocus={selectCompany} />}
     {shown.length > 0 ? <div className={`${panel} divide-y divide-slate-700/70`} aria-label="Udokumentowane powiązania">
       {shown.map((row) => <details key={row.id} className="px-3 py-2">
         <summary className="cursor-pointer rounded-sm text-sm font-medium hover:text-sky-200">
@@ -452,7 +470,7 @@ function RelationshipMap({ rows, companies, records, ticker }: {
         </summary>
         <div className="space-y-1 py-2 text-sm">
           <p>{row.detail}</p>
-          <p className="text-xs text-slate-300">{row.type} · {row.date.length === 7 ? row.date : shownDate(row.date)} · <PublisherLink row={row} /></p>
+          <p className="text-xs text-slate-300">{row.type}{row.amount && ` · ${row.amount}`} · {row.date.length < 10 ? row.date || "źródło bez daty" : shownDate(row.date)} · <PublisherLink row={row} /></p>
           <div className="flex flex-wrap gap-3 text-xs">
             {[row.from, row.to, ...(row.also || [])].map((id) => <button key={id} type="button" className={link} onClick={() => selectCompany(id)}>{name(id)}</button>)}
           </div>
@@ -666,9 +684,10 @@ function Inner({ initial }: { initial: View }) {
       </p>}
       {initial === "market" && <>
         <MarketEnthusiasm prices={prices} source={data?.world?.source || "Yahoo Finance"} />
-        {tech && <ResearchQueue records={publications} companies={companies} />}
-        {tech && <DailyFocus companies={companies} records={publications} sources={tech.sources} checked={tech.generated_at} relationships={relationships} />}
-        <Market companies={companies} prices={prices} records={publications} relationships={relationships} day={today} />
+        <Market companies={companies} prices={prices} records={publications} relationships={relationships} day={today}>
+          {tech && <ResearchQueue records={publications} companies={companies} />}
+          {tech && <DailyFocus companies={companies} records={publications} sources={tech.sources} checked={tech.generated_at} relationships={relationships} />}
+        </Market>
       </>}
       {initial === "publications" && <>
         {ticker && <p className="text-sm">Spółka: {companies[ticker]?.name || ticker} · <Link className={link} href="/publikacje/">Pokaż wszystkie</Link></p>}
@@ -694,7 +713,7 @@ function Inner({ initial }: { initial: View }) {
       </>}
       {initial === "relationships" && <>
         <Link className={link} href="/handel/">Mapa handlu i regulacji między państwami</Link>
-        {tech && <RelationshipMap rows={relationships} companies={companies} records={publications} ticker={ticker} />}
+        {tech && <RelationshipMap rows={relationships} companies={companies} records={publications} ticker={ticker} applications={tech.applications} />}
       </>}
       {initial === "trade" && <TechTrade initialPlace={params.get("kraj") || ""} latest={publications.filter((row) => row.source === "BIS · Federal Register")} />}
       {initial === "roadmaps" && Object.keys(companies).length > 0 &&

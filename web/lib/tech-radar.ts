@@ -34,6 +34,9 @@ export type Relationship = {
   date: string;
   source: string;
   url: string;
+  /** Kto komu płaci - tylko gdy wynika to z opisu umowy w źródle. */
+  flow?: { payer: string; receiver: string };
+  amount?: string | null;
 };
 
 const types: Record<string, PublicationKind> = {
@@ -48,6 +51,7 @@ export function useTechRadar() {
     retained_since: [warsawDay(data.coverageFrom), addDays(warsawDay(data.generatedAt), -data.keepDays)].sort().at(-1) || "",
     companies: data.companies,
     relationships: data.relationships || [],
+    applications: data.applications || [],
     sources: data.sources,
     records: data.records.flatMap((item): Publication[] => {
       const first = item.sourceRefs.find((r) => r.role === "oryginał") ?? item.sourceRefs[0];

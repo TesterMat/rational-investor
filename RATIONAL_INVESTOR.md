@@ -306,3 +306,10 @@ Bez wycen, ocen, prognoz i rekomendacji. Dotychczasowy pulpit jest pod `/analizy
 ## Gdzie trafia technologia (`/zastosowania/`)
 
 Mapa dostawca → branża → odbiorca: kto poza branżą technologiczną używa układów, platform i modeli AI. Wpisy są ręczne, w `market_reporter/tech_applications.json`; każdy ma status według źródła, datę publikacji źródła (albo „źródło bez daty”) i adres. Do publicznego pliku trafiają tylko pola z białej listy i tylko dostawcy z katalogu spółek. Ekran ma filtr sektora dostawcy i listę spółek katalogu bez potwierdzonego wpisu. Wpisy z 18.12.2026 (139, dla 70 z 97 spółek katalogu) spisano na podstawie wyników wyszukiwania, bez otwierania każdej strony źródłowej – przed poleganiem na nich warto kliknąć źródło. Ekran nie ocenia wpływu wdrożeń na wyniki ani kurs.
+
+## Przepływ pieniędzy, proces i cykl 5-minutowy (18.12.2026)
+
+- „Przepływ pieniędzy” (Proces, Powiązania, Zastosowania): z lewej podmioty płacące spółce (klienci, odbiorcy technologii, inwestorzy), z prawej dostawcy, którym płaci. Kierunek pochodzi z pola `flow` w `tech_relationships.json`, kwota (`amount`) tylko gdy podało ją źródło.
+- Proces ma trzy kroki (Fakty, Plany, Rynek); kroki „Teza” i „Decyzja” usunięto na życzenie użytkownika. Krok Fakty pokazuje na jednej stronie fakty, terminy, wykres i przepływ pieniędzy.
+- Rynek dziś: mapa rynku pod wskaźnikiem nastroju, potem tabela zmian kursów wszystkich spółek.
+- Budzik uruchamia agenta co około 5 minut; rejestr technologii odświeża się, gdy od ostatniego odczytu minęły 4 minuty.

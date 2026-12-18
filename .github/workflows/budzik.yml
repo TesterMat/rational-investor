@@ -1,6 +1,6 @@
-name: Budzik (uruchamia agenta co 15 minut, 24/7)
+name: Budzik (uruchamia agenta co 5 minut, 24/7)
 
-# Harmonogram GitHuba (cron) bywa opóźniany o godziny. Ten proces czeka 14 minut, uruchamia agenta
+# Harmonogram GitHuba (cron) bywa opóźniany o godziny. Ten proces czeka około 4,5 minuty, uruchamia agenta
 # i wznawia sam siebie, więc agent pracuje całą dobę. Nowe uruchomienie budzika anuluje poprzednie,
 # dlatego zawsze działa tylko jeden łańcuch. Cron poniżej jedynie wznawia łańcuch, gdyby się przerwał.
 
@@ -28,8 +28,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
     steps:
-      - name: Czekaj 14 minut
-        run: sleep 840
+      - name: Czekaj 4,5 minuty
+        run: sleep 270
       - name: Uruchom agenta
         run: |
           # dni robocze 05-22 UTC: pełny cykl rynkowy; poza tym tylko rejestr technologii

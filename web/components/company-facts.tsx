@@ -106,7 +106,7 @@ export function ResearchQueue({ records, companies, selected, onSelect }: {
   return <section className="calendar-panel" aria-label="Spółki do sprawdzenia dziś">
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-3 py-2">
       <h2 className="font-semibold">Spółki do sprawdzenia dziś</h2>
-      <span className="text-xs text-slate-300">{picks.length} z 3 · według komunikatów i terminów</span>
+      <span className="text-xs text-slate-300">{picks.filter((pick) => pick.date === warsawDay()).length} z dziś · najpierw dzisiejsze komunikaty i terminy, potem ostatnie 7 dni</span>
     </div>
     {picks.length > 0 ? <table className="calendar-table text-sm">
       <thead><tr><th scope="col" className="w-24 sm:w-40">Spółka</th><th scope="col">Powód</th>

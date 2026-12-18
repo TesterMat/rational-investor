@@ -43,16 +43,17 @@ export function researchQueue(records: Publication[], companies: Record<string, 
     if (row.kind === "event") {
       const date = row.scheduled_at && warsawDay(row.scheduled_at);
       if (!date || date < today || date > ahead || !["ogłoszony", "przesunięty"].includes(row.status)) return [];
-      return [{ ticker, row, date, priority: 2 }];
+      return [{ ticker, row, date, priority: date === today ? 1 : 3 }];
     }
     const date = row.published_at && warsawDay(row.published_at);
     if (!date || date < earliest || date > today) return [];
     const keyFact = row.kind === "company" || row.focus_kind === "agreement" || row.focus_kind === "relationship";
-    if (!keyFact && !["statement", "report"].includes(row.focus_kind || "")) return [];
-    const priority = date >= addDays(today, -1) ? (keyFact ? 1 : 3) : (keyFact ? 4 : 5);
+    const other = !keyFact && !["statement", "report"].includes(row.focus_kind || "");
+    if (other && date !== today) return [];  // zwykły komunikat liczy się tylko w dniu publikacji
+    const priority = date === today ? (keyFact ? 0 : 1) : date >= addDays(today, -1) ? (keyFact ? 2 : 4) : (keyFact ? 5 : 6);
     return [{ ticker, row, date, priority }];
   }).sort((a, b) => a.priority - b.priority ||
-    (a.priority === 2 ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)) ||
+    (a.row.kind === "event" && b.row.kind === "event" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)) ||
     a.row.title.localeCompare(b.row.title, "pl"));
 
   const picked = new Map<string, typeof candidates[number]>();
@@ -61,7 +62,7 @@ export function researchQueue(records: Publication[], companies: Record<string, 
     if (picked.has(entry.ticker) || sources.has(entry.row.url)) continue;
     picked.set(entry.ticker, entry);
     sources.add(entry.row.url);
-    if (picked.size === 3) break;
+    if (picked.size === 6) break;
   }
   return [...picked.values()];
 }
