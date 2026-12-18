@@ -184,3 +184,28 @@ def test_stored_nontech_publication_is_removed_when_audience_filter_changes(tmp_
     assert len(initial["records"]) == 1
     updated = run(tmp_path, state, [{**source, "require_topic": True}], {"https://example.test/rss": []})
     assert updated["records"] == []
+
+
+def test_curated_agenda_preserves_distinct_dates_and_attributes_press_items(tmp_path, monkeypatch):
+    monkeypatch.setattr(tr, "catalog", lambda: CAT)
+    config = cfg()
+    config["confirmed"] = tr.load_config()["confirmed"]
+    now = datetime(2026, 12, 18, 8, tzinfo=timezone.utc)
+    out = tmp_path / "tech-radar.json"
+    tr.update(now, {}, out, cfg=config, force=True)
+    records = json.loads(out.read_text(encoding="utf-8"))["records"]
+    anth = [r for r in records if any(e["id"] == "ANT" for e in r["entities"])]
+    lockups = [r for r in anth if r["status"] == "termin z prospektu"]
+    assert {r["scheduledAt"] for r in lockups} == {"2026-12-15", "2027-01-05"}
+    assert len({r["id"] for r in lockups}) == 2
+    assert len({r["sourceRefs"][0]["url"] for r in lockups}) == 1
+    assert all(r["sourceRefs"][0]["role"] == "oryginał" for r in lockups)
+
+    bank = next(r for r in anth if r["status"] == "według prasy")
+    assert bank["kind"] == "research" and bank["publishedAt"] == "2026-12-14"
+    assert bank["sourceRefs"][0]["role"] == "omówienie"
+    assert len(bank["sourceRefs"]) == 2
+    financing = next(r for r in anth if r["status"] == "doniesienie o rozmowach")
+    assert financing["publishedAt"] == "2026-12-16" and financing["scheduledAt"] is None
+    assert {e["id"] for e in financing["entities"]} == {"ANT", "NVDA"}
+    assert next(r for r in anth if r["status"] == "data z kalendarza sesji")["scheduledAt"] == "2026-12-18"

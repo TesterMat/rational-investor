@@ -24,7 +24,7 @@ from . import config, world
 
 log = logging.getLogger(__name__)
 SCHEMA = 1
-EXPORT_REVISION = 4
+EXPORT_REVISION = 5
 CONFIG = Path(__file__).parent / "techradar_sources.json"
 REFRESH = timedelta(minutes=25)
 KEEP_DAYS = 90
@@ -296,30 +296,40 @@ def cancel(records: dict[str, dict], record_id: str, ref: dict, now: datetime) -
 
 
 def confirmed_records(data: list[dict], cat: dict[str, dict], now: datetime) -> list[dict]:
-    """Jawnie potwierdzone publikacje i terminy z oryginalnymi komunikatami."""
+    """Udokumentowane daty oraz wybrane publikacje z jawnym pochodzeniem."""
     kinds = {"news": "komunikat", "bank": "research", "industry": "raport_branzowy", "event": "termin"}
     rows = []
     for item in data:
         url = canonical(item["url"])
         if urllib.parse.urlsplit(url).scheme != "https":
             continue
-        key_doc, key_term = "doc:" + key(url), "termin:" + key(url)
+        event_key = item.get("event_key")
+        key_doc = "doc:" + key(url)
+        key_term = "termin:" + key(f"{url}|{event_key}" if event_key else url)
+        press = item.get("media_report", False)
+        basis = "w materiale prasowym" if press else "w dokumencie źródłowym"
         ids = [item.get("company"), *item.get("also", [])]
-        entities = [{"id": t, "name": cat[t]["name"], "basis": "w komunikacie wydawcy"} for t in ids if t in cat]
+        entities = [{"id": t, "name": cat[t]["name"], "basis": basis} for t in ids if t in cat]
         sectors = {item.get("sector"), *(cat[e["id"]]["sector"] for e in entities)}
-        topics = [{"name": t, "basis": "w komunikacie wydawcy"} for t in sorted(t for t in sectors if t)]
-        source = _ref(item["source"], item["title"], url, "oryginał", "Publiczny", now)
+        topics = [{"name": t, "basis": basis} for t in sorted(t for t in sectors if t)]
+        sources = [_ref(item["source"], item["title"], url, "omówienie" if press else "oryginał",
+                        "Omówienie w mediach" if press else "Publiczny", now)]
+        for extra in item.get("references", []):
+            extra_url = canonical(extra["url"])
+            if urllib.parse.urlsplit(extra_url).scheme == "https":
+                sources.append(_ref(extra["source"], extra["source"], extra_url, "uzupełnienie", "Publiczny", now))
         published, scheduled = item.get("published_at"), item.get("scheduled_at")
-        common = {"entities": entities, "topics": topics, "period": None, "sourceRefs": [source],
+        common = {"entities": entities, "topics": topics, "period": None, "sourceRefs": sources,
                   "primaryId": None, "updatedAt": now.isoformat(), "history": []}
         if scheduled:
             rows.append({**common, "id": key_term, "kind": "termin", "title": item["title"],
                          "summary": item.get("detail", ""), "publishedAt": None, "scheduledAt": scheduled,
-                         "relatedIds": [key_doc] if published else [], "status": "ogłoszony"})
+                         "relatedIds": [key_doc] if published else [], "status": item.get("status", "ogłoszony")})
         if published:
             rows.append({**common, "id": key_doc, "kind": "komunikat" if scheduled else kinds[item["kind"]],
                          "title": item["title"], "summary": item.get("detail", ""), "publishedAt": published,
-                         "scheduledAt": None, "relatedIds": [key_term] if scheduled else [], "status": "opublikowana"})
+                         "scheduledAt": None, "relatedIds": [key_term] if scheduled else [],
+                         "status": item.get("status", "opublikowana")})
     return rows
 
 

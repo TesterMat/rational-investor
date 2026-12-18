@@ -295,44 +295,60 @@ function RelationshipMap({ rows, companies, ticker }: {
 
 const hours = new Intl.DateTimeFormat("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
 
-function CalendarAgenda({ entries, kind, connected, companies }: {
-  entries: Publication[]; kind: "scheduled_at" | "published_at";
-  connected: Set<string>; companies: Record<string, TechCompany>;
+const dateCell = new Intl.DateTimeFormat("pl-PL", { day: "2-digit", month: "2-digit", timeZone: "UTC" });
+const dateCellWithYear = new Intl.DateTimeFormat("pl-PL", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" });
+const agendaDate = (row: Publication) => row.scheduled_at || row.published_at;
+
+function CalendarAgenda({ entries, connected, companies, today }: {
+  entries: Publication[]; connected: Set<string>; companies: Record<string, TechCompany>; today: string;
 }) {
+  const [expanded, setExpanded] = useState("");
   const groups = new Map<string, Publication[]>();
   for (const row of entries) {
-    const value = row[kind];
+    const value = agendaDate(row);
     if (!value) continue;
     const day = warsawDay(value);
     const group = groups.get(day) || [];
     group.push(row);
     groups.set(day, group);
   }
-  return <div className="space-y-3">
-    {[...groups].map(([day, rows]) => <section key={day}>
-      <h3 className="bg-[#0d1728] px-3 py-2 font-semibold text-sky-200">{shownDate(day)}</h3>
-      <ul className="divide-y divide-slate-700">
+  return <div>
+    {[...groups].map(([day, rows]) => <section key={day} aria-label={shownDate(day)}
+      className="grid gap-x-3 border-b border-slate-700/80 last:border-0 sm:grid-cols-[4.5rem_minmax(0,1fr)]">
+      <h3 title={shownDate(day)} className="pt-1.5 text-sm font-semibold tabular-nums text-sky-200">
+        <time dateTime={day} aria-label={shownDate(day)}>{(day.slice(0, 4) === today.slice(0, 4) ? dateCell : dateCellWithYear).format(new Date(day + "T12:00:00Z"))}</time>
+      </h3>
+      <ul className="min-w-0 divide-y divide-slate-700/60">
         {rows.map((row) => {
-          const value = row[kind];
-          const showTime = value && value.length > 10;
+          const value = agendaDate(row);
           const linked = row.companies.filter((id) => connected.has(id));
-          return <li key={row.id} className="grid gap-x-3 gap-y-1 px-2 py-2 sm:grid-cols-[5.5rem_minmax(0,1fr)]">
-            <span className="text-xs tabular-nums text-slate-300 sm:pt-1">
-              {showTime ? hours.format(new Date(value)) : kind === "scheduled_at" ? "bez godziny" : ""}
-            </span>
-            <div className="min-w-0">
-              <a className="font-medium text-slate-100 hover:text-sky-300" href={row.url} target="_blank" rel="noreferrer">{row.title}</a>
-              <p className="flex flex-wrap gap-x-3 text-xs text-slate-300">
-                <PublisherLink row={row} />
-                {["odwołany", "przesunięty"].includes(row.status) && <span className="text-amber-300">{row.status}</span>}
-                {linked.map((id) => <Link key={id} href={`/powiazania/?t=${encodeURIComponent(id)}`} className={link}>
-                  Powiązania: {companies[id]?.name || id}
-                </Link>)}
-                {kind === "scheduled_at" && row.status !== "odwołany" && <button type="button" className={link}
+          const status = ["ogłoszony", "opublikowana"].includes(row.status) ? "" : row.status;
+          const showDetails = Boolean(row.detail || row.references?.length);
+          return <li key={row.id} className="min-w-0 py-1.5">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm lg:flex-nowrap">
+              {value && value.length > 10 && <time dateTime={value} className="shrink-0 text-xs tabular-nums text-slate-300">{hours.format(new Date(value))}</time>}
+              {showDetails ? <button type="button" aria-expanded={expanded === row.id}
+                onClick={() => setExpanded(expanded === row.id ? "" : row.id)}
+                className="flex min-w-0 items-baseline gap-1 text-left font-medium text-slate-100 hover:text-sky-300" title={row.title}>
+                <span className="min-w-0 lg:truncate">{row.title}</span><span aria-hidden="true" className="shrink-0 text-xs text-slate-400">{expanded === row.id ? "▴" : "▾"}</span>
+              </button> :
+                <a className="min-w-0 font-medium text-slate-100 hover:text-sky-300 lg:truncate" title={row.title}
+                  href={row.url} target="_blank" rel="noreferrer">{row.title}</a>}
+              {status && <span className="shrink-0 text-xs text-amber-200">{status}</span>}
+              <span className="shrink-0 text-xs"><PublisherLink row={row} /></span>
+              {linked.map((id) => <Link key={id} href={`/powiazania/?t=${encodeURIComponent(id)}`} className={`shrink-0 text-xs ${link}`}
+                aria-label={`Powiązania: ${companies[id]?.name || id}`}>Mapa {companies[id]?.name || id}</Link>)}
+              {row.scheduled_at && day >= today && row.status !== "odwołany" && row.status !== "data z kalendarza sesji" &&
+                <button type="button" className={`shrink-0 text-xs ${link}`} aria-label={`Dodaj do kalendarza: ${row.title}`}
                   onClick={() => termIcs({ id: row.id, title: row.title, scheduledAt: row.scheduled_at, status: row.status,
                     sourceRefs: [{ publisher: row.source, url: row.url }] })}>.ics</button>}
-              </p>
             </div>
+            {expanded === row.id && <div className="space-y-1 py-1.5 text-sm text-slate-300">
+              {row.detail && <p>{row.detail}</p>}
+              {row.references?.length ? <div className="flex flex-wrap gap-3 text-xs">
+                {row.references.map((reference) => <PublisherLink row={reference} key={reference.url} />)}
+              </div> : null}
+            </div>}
           </li>;
         })}
       </ul>
@@ -354,8 +370,12 @@ function Calendar({ records, companies, today, ticker, relationships }: {
   const terms = byCompany.filter((r) => r.scheduled_at)
     .sort((a, b) => (a.scheduled_at || "").localeCompare(b.scheduled_at || ""));
   const upcoming = terms.filter((r) => warsawDay(r.scheduled_at || today) >= today);
-  const recent = byCompany.filter((r) => r.published_at && warsawDay(r.published_at) >= addDays(today, -30)
-    && warsawDay(r.published_at) <= today);
+  const recent = byCompany.filter((r) => {
+    const date = agendaDate(r);
+    return date && warsawDay(date) >= addDays(today, -30) &&
+      (r.scheduled_at ? warsawDay(date) < today : warsawDay(date) <= today);
+  }).sort((a, b) => Date.parse(agendaDate(b) || "") - Date.parse(agendaDate(a) || ""));
+
   const active = terms.filter((r) => warsawDay(r.scheduled_at || today) >= start && warsawDay(r.scheduled_at || today) <= end);
   const weekdays = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const days = [...new Set(active.map((r) => warsawDay(r.scheduled_at || today)))].filter((day) => !picked || day === picked);
@@ -386,13 +406,13 @@ function Calendar({ records, companies, today, ticker, relationships }: {
       {mode === "timeline" ? <>
         <div>
           <h2 className="border-b border-slate-700 pb-2 text-lg font-semibold">Najbliższe ogłoszone terminy</h2>
-          {upcoming.length ? <CalendarAgenda entries={upcoming} kind="scheduled_at" connected={connected} companies={companies} /> :
+          {upcoming.length ? <CalendarAgenda entries={upcoming} connected={connected} companies={companies} today={today} /> :
             <p className="py-3 text-sm text-slate-300">Brak nadchodzących terminów w zebranych źródłach.</p>}
         </div>
         <div>
-          <h2 className="border-b border-slate-700 pb-2 text-lg font-semibold">Ostatnio opublikowano</h2>
-          {recent.length ? <CalendarAgenda entries={recent.slice(0, 20)} kind="published_at" connected={connected} companies={companies} /> :
-            <p className="py-3 text-sm text-slate-300">Brak publikacji z ostatnich 30 dni w zebranych źródłach.</p>}
+          <h2 className="border-b border-slate-700 pb-2 text-lg font-semibold">Ostatnie wydarzenia i publikacje</h2>
+          {recent.length ? <CalendarAgenda entries={recent.slice(0, 20)} connected={connected} companies={companies} today={today} /> :
+            <p className="py-3 text-sm text-slate-300">Brak wydarzeń i publikacji z ostatnich 30 dni w zebranych źródłach.</p>}
           <Link className={link} href={company ? `/publikacje/?t=${encodeURIComponent(company)}` : "/publikacje/"}>Przejdź do rejestru publikacji</Link>
         </div>
       </> : <>
@@ -422,12 +442,10 @@ function Calendar({ records, companies, today, ticker, relationships }: {
           })}
         </div>}
         {days.length === 0 && <p className="text-sm text-slate-300">Brak ogłoszonych terminów w zebranych źródłach dla tego wyboru.</p>}
-        {days.map((day) => <div key={day}>
-          <h3 className="border-b border-slate-700 pb-2 font-semibold text-sky-200">{shownDate(day)}</h3>
-          <PublicationRows records={active.filter((r) => warsawDay(r.scheduled_at || today) === day)} companies={companies} calendar />
-        </div>)}
+        <CalendarAgenda entries={active.filter((r) => !picked || warsawDay(r.scheduled_at || today) === picked)}
+          connected={connected} companies={companies} today={today} />
       </>}
-      <p className="text-xs text-slate-300">Terminy podane przez wydawców. Godziny w czasie polskim.</p>
+      <p className="text-xs text-slate-300">Godziny w czasie polskim. Szczegóły otworzysz klikając tytuł.</p>
     </section>
   );
 }

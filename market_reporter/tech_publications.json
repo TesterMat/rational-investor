@@ -7,7 +7,13 @@
     "published_at": "2026-12-03",
     "scheduled_at": "2026-12-21",
     "company": "ANT",
-    "detail": "Nasdaq ogłosił zmianę 3 grudnia. Ma obowiązywać przed otwarciem sesji 21 grudnia."
+    "detail": "Nasdaq ogłosił zmianę 3 grudnia. Ma obowiązywać przed otwarciem sesji 21 grudnia.",
+    "references": [
+      {
+        "source": "Nasdaq · pełny skład ogłoszony 11 grudnia",
+        "url": "https://www.nasdaq.com/press-release/nasdaq-announces-annual-reconstitution-nasdaq-100-indexr-2026-12-12"
+      }
+    ]
   },
   {
     "kind": "event",
@@ -77,5 +83,80 @@
     "published_at": "2026-12-15",
     "company": "ANT",
     "detail": "Wydanie obejmuje miesięczne dane dotyczące Chat i Cowork, API oraz Claude Code."
+  },
+  {
+    "kind": "bank",
+    "title": "Anthropic — banki rozpoczynają pokrycie analityczne",
+    "source": "Bloomberg",
+    "url": "https://news.bgov.com/antitrust/anthropic-scores-fresh-wave-of-buy-ratings-as-research-curbs-end",
+    "published_at": "2026-12-14",
+    "company": "ANT",
+    "media_report": true,
+    "status": "według prasy",
+    "detail": "14 grudnia Bloomberg opisał rozpoczęcie pokrycia przez Goldman Sachs, Morgan Stanley i Citi. Yahoo Finance poinformował także o analizach JPMorgan i Jefferies. Odnośniki prowadzą do relacji dziennikarzy.",
+    "references": [
+      {
+        "source": "Yahoo Finance",
+        "url": "https://sg.finance.yahoo.com/news/anthropics-ipo-banks-are-bullish-despite-a-60-billion-cash-burn-forecast-155328566.html"
+      }
+    ]
+  },
+  {
+    "kind": "event",
+    "title": "Anthropic — pierwsze częściowe wygaśnięcie lock-upu",
+    "source": "SEC · prospekt 424B4",
+    "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+    "scheduled_at": "2026-12-15",
+    "company": "ANT",
+    "event_key": "lock-up-27",
+    "status": "termin z prospektu",
+    "detail": "Prospekt przewiduje, że od tego dnia wybrani akcjonariusze mogą sprzedać do 303 mln akcji (174 mln klasy A i 129 mln klasy N). Liczby określają limit akcji dopuszczonych do sprzedaży.",
+    "references": [
+      {
+        "source": "Associated Press",
+        "url": "https://apnews.com/article/12f8d875dd55c856d37575647ac9437c"
+      }
+    ]
+  },
+  {
+    "kind": "news",
+    "title": "Anthropic i chipy Nvidia — rozmowy o finansowaniu",
+    "source": "Bloomberg / Yahoo Finance",
+    "url": "https://sg.finance.yahoo.com/news/anthropic-said-seek-us-17-191000663.html",
+    "published_at": "2026-12-16",
+    "company": "ANT",
+    "also": [
+      "NVDA"
+    ],
+    "media_report": true,
+    "status": "doniesienie o rozmowach",
+    "detail": "Bloomberg, powołując się na osoby znające sprawę, opisał rozmowy o finansowaniu zakupu chipów Nvidia na ok. 17 mld USD. Wśród rozmówców wymienił Apollo, Goldman Sachs i Blackstone. Na dzień publikacji brak oficjalnego komunikatu stron o podpisaniu umowy."
+  },
+  {
+    "kind": "event",
+    "title": "Anthropic — ostatnia sesja przed zmianą składu Nasdaq-100",
+    "source": "Nasdaq · kalendarz sesji",
+    "url": "https://www.nasdaq.com/trading-calendar",
+    "scheduled_at": "2026-12-18",
+    "company": "ANT",
+    "status": "data z kalendarza sesji",
+    "detail": "Piątkowa sesja poprzedza wejście Anthropic do indeksu. Nasdaq wyznaczył wejście na poniedziałek 21 grudnia przed otwarciem rynku.",
+    "references": [
+      {
+        "source": "Nasdaq · komunikat o włączeniu Anthropic",
+        "url": "https://ir.nasdaq.com/news-releases/news-release-details/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual"
+      }
+    ]
+  },
+  {
+    "kind": "event",
+    "title": "Anthropic — kolejna częściowa transza lock-upu",
+    "source": "SEC · prospekt 424B4",
+    "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+    "scheduled_at": "2027-01-05",
+    "company": "ANT",
+    "event_key": "lock-up-48",
+    "status": "termin z prospektu",
+    "detail": "Zgodnie z prospektem kolejna grupa do 303 mln akcji (174 mln klasy A i 129 mln klasy N) może od tego dnia zostać sprzedana przez objętych tym zapisem akcjonariuszy."
   }
 ]

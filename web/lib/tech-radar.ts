@@ -8,6 +8,7 @@ export type Publication = {
   title: string;
   url: string;
   source: string;
+  references?: { source: string; url: string }[];
   published_at: string | null;
   scheduled_at: string | null;
   status: string;
@@ -53,6 +54,8 @@ export function useTechRadar() {
         title: item.title,
         url: first.url,
         source: first.publisher,
+        references: item.sourceRefs.filter((r) => r !== first && r.url?.startsWith("https://"))
+          .map((r) => ({ source: r.publisher, url: r.url })),
         published_at: item.publishedAt,
         scheduled_at: item.scheduledAt,
         status: item.status,
