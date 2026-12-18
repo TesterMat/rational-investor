@@ -302,3 +302,7 @@ Bez wycen, ocen, prognoz i rekomendacji. Dotychczasowy pulpit jest pod `/analizy
 - Podłączone kanały (potwierdzone odczytem 17.12.2026): Nvidia, AMD, Apple, Arm, Google, Microsoft, Amazon, Meta, OpenAI, Cloudflare.
 - Niepodłączone: Micron IR, Intel, SIA, podcasty i research banków, raporty branżowe (brak potwierdzonego kanału), SEC EDGAR (serwer odrzuca zapytania bez danych kontaktowych; na razie pominięte).
 - Nie zrobiono: komunikatów operatorów indeksów, czasu z godziną i strefą wydawcy dla terminów (jest tylko dzień), testów interfejsu.
+
+## Gdzie trafia technologia (`/zastosowania/`)
+
+Mapa dostawca → branża → odbiorca: kto poza branżą technologiczną używa układów, platform i modeli AI. Wpisy są ręczne, w `market_reporter/tech_applications.json`; każdy ma status według źródła, datę publikacji źródła (albo „źródło bez daty”) i adres. Do publicznego pliku trafiają tylko pola z białej listy i tylko dostawcy z katalogu spółek. Wpisy z 18.12.2026 spisano na podstawie wyników wyszukiwania, bez otwierania każdej strony źródłowej – przed poleganiem na nich warto kliknąć źródło. Ekran nie ocenia wpływu wdrożeń na wyniki ani kurs.

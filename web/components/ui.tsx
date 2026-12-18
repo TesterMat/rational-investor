@@ -53,7 +53,7 @@ export function Details({ summary, children }: { summary: string; children: Reac
 
 const GROUPS = [
   ["Rynek technologii", [["/", "Rynek dziś", "☀️"], ["/proces/", "Proces", "✓"], ["/publikacje/", "Publikacje", "📄"],
-    ["/powiazania/", "Powiązania", "🔗"], ["/handel/", "Handel", "🌐"], ["/kalendarz/", "Kalendarz", "📅"], ["/trendy/", "Trendy", "↗"], ["/roadmapy/", "Roadmapy", "◫"], ["/wykres/", "Wykresy", "📈"],
+    ["/powiazania/", "Powiązania", "🔗"], ["/zastosowania/", "Zastosowania", "🚗"], ["/handel/", "Handel", "🌐"], ["/kalendarz/", "Kalendarz", "📅"], ["/trendy/", "Trendy", "↗"], ["/roadmapy/", "Roadmapy", "◫"], ["/wykres/", "Wykresy", "📈"],
     ["/ameryka-polnocna/", "Ameryka Północna", "🌎"]]],
   ["Narzędzia", [["/swiat/", "Świat", "🌍"], ["/spolki/", "Obserwowane spółki", "🏢"], ["/radar/", "Radar wypowiedzi", "📡"],
     ["/alerty/", "Alerty", "⚡"], ["/zmiennosc/", "Zmienność", "🌡️"], ["/sygnaly/", "Sygnały", "🧭"],

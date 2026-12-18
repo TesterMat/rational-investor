@@ -13,9 +13,13 @@ export type TechRecord = {
 };
 export type TechSource = { id: string; publisher: string; kind: string; url: string; okAt?: string | null; count?: number | null; error?: string | null; errorAt?: string | null };
 export type RegistryRow = { group: string; publisher: string; url?: string | null; frequency: string; frequencyBasis: string; access: string };
+export type Application = {
+  id: string; supplier: string; technology: string; industry: string; user: string; use: string; status: string;
+  date: string | null; source: string; url: string; checkedAt: string;
+};
 export type TechRadar = {
   schema: number; generatedAt: string; coverageFrom: string; keepDays: number; kinds: Record<string, string>;
-  companies?: Record<string, TechCompany>; relationships?: Relationship[];
+  companies?: Record<string, TechCompany>; relationships?: Relationship[]; applications?: Application[];
   sources: TechSource[]; registry: RegistryRow[]; records: TechRecord[];
 };
 

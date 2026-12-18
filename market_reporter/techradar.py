@@ -31,6 +31,7 @@ UA = {"User-Agent": "RationalInvestor/1.0 (RSS reader)"}
 NY = ZoneInfo("America/New_York")
 
 # Jedyny zestaw pól dopuszczony do publicznego pliku (reszta jest odrzucana przy eksporcie).
+APPLICATION_FIELDS = ("id", "supplier", "technology", "industry", "user", "use", "status", "date", "source", "url", "checkedAt")
 FIELDS = ("id", "kind", "title", "summary", "entities", "topics", "publishedAt", "scheduledAt", "status",
           "period", "sourceRefs", "relatedIds", "primaryId", "updatedAt", "history", "focusKind")
 REF_FIELDS = ("publisher", "document", "url", "role", "access", "checkedAt")
@@ -100,6 +101,8 @@ def load_config(path: Path = CONFIG) -> dict:
     cfg = json.loads(path.read_text(encoding="utf-8"))
     cfg["confirmed"] = json.loads(path.with_name("tech_publications.json").read_text(encoding="utf-8"))
     cfg["relationships"] = json.loads(path.with_name("tech_relationships.json").read_text(encoding="utf-8"))["relationships"]
+    apps = json.loads(path.with_name("tech_applications.json").read_text(encoding="utf-8"))
+    cfg["applications"] = [{**a, "checkedAt": apps["checkedAt"]} for a in apps["applications"]]
     return cfg
 
 
@@ -463,6 +466,8 @@ def export(tr: dict, cfg: dict, path: Path, now: datetime) -> int:
            "records": records}
     doc["companies"] = catalog()
     doc["relationships"] = cfg.get("relationships", [])
+    doc["applications"] = [{k: a.get(k) for k in APPLICATION_FIELDS} for a in cfg.get("applications", [])
+                           if a.get("supplier") in doc["companies"] and str(a.get("url", "")).startswith("https://")]
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")

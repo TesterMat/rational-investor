@@ -229,3 +229,16 @@ def test_focus_reads_confirmed_agreements_and_labels_talks(tmp_path, monkeypatch
     assert talks["focusKind"] == "talks"
     assert by_url[rows[2]["link"]]["focusKind"] == ""
     assert by_url[rows[3]["link"]]["focusKind"] == "statement"
+
+
+def test_applications_are_sourced_and_whitelisted(tmp_path):
+    cfg = tr.load_config()
+    cfg["applications"].append({"id": "x", "supplier": "NIEZNANY", "technology": "t", "industry": "i", "user": "u",
+                                "use": "", "status": "", "date": None, "source": "s", "url": "https://example.com/"})
+    cfg["applications"][0]["prognoza"] = "wzrost"
+    out = tmp_path / "tech-radar.json"
+    tr.export({"records": {}, "sources": {}, "since": "2026-12-01"}, cfg, out, datetime(2026, 12, 18, tzinfo=timezone.utc))
+    apps = json.loads(out.read_text(encoding="utf-8"))["applications"]
+    assert len(apps) >= 10 and all(a["url"].startswith("https://") and a["source"] and a["checkedAt"] for a in apps)
+    assert not any(a["supplier"] == "NIEZNANY" or "prognoza" in a for a in apps)
+    assert any(a["user"] == "BYD" and a["supplier"] == "NVDA" and a["industry"] == "Motoryzacja" for a in apps)
