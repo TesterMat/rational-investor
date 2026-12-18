@@ -91,7 +91,7 @@ export function CompareCharts({ main, added, onToggle, companies, event, suggest
   const ids = [main, ...added.filter((id) => id !== main)].slice(0, MAX_CHARTS);
   const { store, retry } = useCharts(ids);
   const [picked, setPicked] = useState<Range | null>(null);
-  const [mode, setMode] = useState<Mode>("pct");
+  const [mode, setMode] = useState<Mode>("price");
   const [hover, setHover] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [more, setMore] = useState(false);
@@ -171,7 +171,7 @@ export function CompareCharts({ main, added, onToggle, companies, event, suggest
         <button type="button" className={button} aria-pressed={range === "around"} disabled={!event} onClick={() => setPicked("around")}>Wokół daty</button>
         <button type="button" className={button} aria-pressed={range === "30"} onClick={() => setPicked("30")}>30 dni</button>
         <button type="button" className={button} aria-pressed={range === "90"} onClick={() => setPicked("90")}>90 dni</button>
-        <button type="button" className={button} aria-pressed={mode === "price"} onClick={() => setMode(mode === "pct" ? "price" : "pct")}>Pokaż ceny</button>
+        <button type="button" className={button} aria-pressed={mode === "pct"} onClick={() => setMode(mode === "pct" ? "price" : "pct")}>Zmiana %</button>
       </div>
     </div>
     {event && (inside ? <p className="text-xs text-amber-100/90">{event.label} · {shortDay(event.day)} · linia przerywana
@@ -188,13 +188,14 @@ export function CompareCharts({ main, added, onToggle, companies, event, suggest
         return <div key={item.id} className="rounded-lg border border-slate-700/80 bg-[#14181f] px-2 py-1.5" role="group" aria-label={`Wykres: ${name(item.id)}`}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
             <p><b>{name(item.id)}</b> <span className="text-xs text-slate-400">{item.id}{item.id === main && " · spółka główna"}
-              {item.first && ` · Start ${shortDay(item.first)}`}{state?.data && mode === "price" && ` · ${state.data.currency}`}</span></p>
+              {mode === "pct" && item.first && ` · Start ${shortDay(item.first)}`}{state?.data && mode === "price" && ` · ${state.data.currency}`}</span></p>
             <p className="flex items-baseline gap-2 text-xs tabular-nums">
               {hover && state?.data && item.own.size >= 2 ? at != null && base ?
                 <span>{shortDay(hover)} · {mode === "pct" ? `${at / base - 1 > 0 ? "+" : ""}${num((at / base - 1) * 100, 1)}%` : `${num(at)} ${state.data.currency}`}</span> :
                 <span className="text-slate-400">{shortDay(hover)} · brak notowania tego dnia</span> :
-                item.change != null && <span className={item.change > 0 ? "text-emerald-300" : item.change < 0 ? "text-rose-300" : ""}>
-                  {item.change > 0 ? "+" : ""}{num(item.change, 1)}%</span>}
+                mode === "price" ? item.last && state?.data && <span>{num(item.own.get(item.last)!)} {state.data.currency}</span> :
+                  item.change != null && <span className={item.change > 0 ? "text-emerald-300" : item.change < 0 ? "text-rose-300" : ""}>
+                    {item.change > 0 ? "+" : ""}{num(item.change, 1)}%</span>}
               {item.id !== main && <button type="button" className="text-slate-300 underline" aria-label={`Usuń wykres: ${name(item.id)}`} onClick={() => onToggle(item.id)}>Usuń</button>}
             </p>
           </div>

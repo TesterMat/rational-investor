@@ -340,7 +340,7 @@ Raporty układają się jeden pod drugim, lista jest zapisana tylko w przegląda
   Stan jest wspólny i deduplikowany po tickerze; najwyżej 4 wykresy naraz, spółka główna zawsze na górze.
 - `web/components/compare-charts.tsx`: wspólny kalendarz dat (dni bez sesji zostają puste, bez przedłużania linii),
   kursor zsynchronizowany po dacie, zakresy „Wokół daty” (10 dni przed i do 10 po), „30 dni”, „90 dni”,
-  tryb „Zmiana %” ze wspólną skalą albo „Pokaż ceny” w walucie lokalnej, znacznik daty publikacji lub terminu.
+  domyślnie ceny w walucie lokalnej, przełącznik „Zmiana %” ze wspólną skalą, znacznik daty publikacji lub terminu.
 - `web/components/cash-flow.tsx`: mapa z zakładkami Przepływ pieniędzy (strzałki), Współpraca (linie bez strzałek),
   Rozmowy (linie przerywane, tylko doniesienia). Szczegół węzła pod mapą; brak kwoty to „Kwota nieujawniona”.
 - Poza Procesem (Powiązania, Zastosowania) mapa ma ten sam panel wykresów pod spodem (`FlowWithCharts`).
