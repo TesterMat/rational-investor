@@ -24,6 +24,7 @@ const control = "min-h-10 rounded-lg border border-slate-600 bg-[#0d1728] px-3 p
 const link = "text-sky-300 underline decoration-sky-300/50 underline-offset-4 hover:text-sky-100";
 const tradeSectors = new Set(["AI i platformy", "Półprzewodniki", "Maszyny do produkcji chipów"]);
 const prioritySectors = ["AI i platformy", "Półprzewodniki", "Cyberbezpieczeństwo", "Robotyka", "Oprogramowanie i chmura"];
+const sectorColumns = "grid w-full grid-cols-[minmax(0,1fr)_2.75rem_3.5rem_4rem] items-center gap-1.5 px-2.5 sm:grid-cols-[minmax(0,1fr)_3.25rem_4rem_4.5rem] sm:gap-2 sm:px-3";
 const validDay = (value: string | null) => value && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) ? value : "";
 
 function PublisherLink({ row }: { row: { url: string; source: string } }) {
@@ -134,7 +135,7 @@ function Market({ companies, prices, records, relationships, day }: {
   const countries = [...new Set(Object.values(companies).flatMap((c) => c.country ? [c.country] : []))].sort((a, b) => a.localeCompare(b, "pl"));
   const inLocation = (c: { country?: string; region?: string }) =>
     (!continent || continentOf(c.country || "", c.region || "") === continent) && (!country || c.country === country);
-  const groups = [...new Set(Object.values(companies).map((c) => c.sector))]
+  const groups = [...new Set(Object.values(companies).filter(inLocation).map((c) => c.sector))]
     .sort((a, b) => (prioritySectors.includes(a) ? prioritySectors.indexOf(a) : 99) -
       (prioritySectors.includes(b) ? prioritySectors.indexOf(b) : 99) || a.localeCompare(b, "pl"));
   const today = records.filter((item) => item.published_at && warsawDay(item.published_at) === day && item.kind !== "event" &&
@@ -169,64 +170,71 @@ function Market({ companies, prices, records, relationships, day }: {
             </select>
           </div>
         </div>
-        {groups.map((sector) => {
-          const members = Object.entries(companies).filter(([id, c]) => c.sector === sector && inLocation(c))
-            .sort(([a, ca], [b, cb]) => {
-              const x = quotes.get(a)?.change_pct;
-              const y = quotes.get(b)?.change_pct;
-              if (sort === "name" || (x == null && y == null)) return ca.name.localeCompare(cb.name, "pl");
-              if (x == null) return 1;
-              if (y == null) return -1;
-              return sort === "up" ? y - x : x - y;
+        {groups.length > 0 ? <div className={panel}>
+          <div className={`${sectorColumns} py-2 text-right text-[11px] font-medium text-slate-300`} aria-hidden="true">
+            <span className="text-left">Branża</span><span>Spółki</span><span>Publ. dziś</span><span>Śr. d/d</span>
+          </div>
+          {groups.map((sector) => {
+            const members = Object.entries(companies).filter(([id, c]) => c.sector === sector && inLocation(c))
+              .sort(([a, ca], [b, cb]) => {
+                const x = quotes.get(a)?.change_pct;
+                const y = quotes.get(b)?.change_pct;
+                if (sort === "name" || (x == null && y == null)) return ca.name.localeCompare(cb.name, "pl");
+                if (x == null) return 1;
+                if (y == null) return -1;
+                return sort === "up" ? y - x : x - y;
+              });
+            const ids = new Set(members.map(([id]) => id));
+            const materials = today.filter((r) => r.sectors.includes(sector) || r.companies.some((id) => ids.has(id)));
+            const changes = members.flatMap(([id]) => {
+              const value = quotes.get(id)?.change_pct;
+              return value == null ? [] : [value];
             });
-          if (!members.length) return null;
-          const ids = new Set(members.map(([id]) => id));
-          const materials = today.filter((r) => r.sectors.includes(sector) || r.companies.some((id) => ids.has(id)));
-          const changes = members.flatMap(([id]) => {
-            const value = quotes.get(id)?.change_pct;
-            return value == null ? [] : [value];
-          });
-          return (
-            <details key={sector} className={`${panel} group`}>
-              <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 marker:hidden [&::-webkit-details-marker]:hidden">
-                <span aria-hidden className="text-sky-300 group-open:rotate-90">›</span>
-                <span className="min-w-0 flex-1"><strong>{sector}</strong>
-                  <span className="block text-xs text-slate-300">{members.length} spółek · {materials.length} publikacji dziś</span>
-                </span>
-                {changes.length > 0 && <span className="shrink-0 text-right">
-                  <span className={`block font-semibold ${tone(changes.reduce((a, b) => a + b, 0))}`}>{pct(changes.reduce((a, b) => a + b, 0) / changes.length)}</span>
-                  <span className="text-xs text-slate-300">średnia d/d</span>
-                </span>}
-              </summary>
-              <div className="border-t border-slate-700">
-                {tradeSectors.has(sector) && <div className="border-b border-slate-700/60 px-4 py-3 text-sm">
-                  <Link className={link} href="/handel/">Handel międzynarodowy i regulacje dla AI i chipów</Link>
-                </div>}
-                {members.map(([id, company]) => {
-                  const quote = quotes.get(id);
-                  return (
-                    <div key={id} id={`tech-company-${id}`} className="border-b border-slate-700/60 last:border-b-0">
-                      <button type="button" aria-expanded={focus === id} onClick={() => setFocus(focus === id ? "" : id)}
-                        className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left hover:bg-slate-700/25">
-                        <span className="min-w-0"><span className="block break-words font-medium text-sky-200">{company.name}</span>
-                          {quote && <span className="text-xs text-slate-300">{id} · {quote.country}</span>}</span>
-                        <span className="text-right text-sm tabular-nums">{quote ? <>{num(quote.price)} {quote.currency}
-                          <span className={`block ${tone(quote.change_pct)}`}>{pct(quote.change_pct)}</span></> : "—"}</span>
-                      </button>
-                      {focus === id && <CompanyDetail key={id} id={id} company={company} companies={companies} quotes={quotes}
-                        records={records} relationships={relationships} />}
-                    </div>
-                  );
-                })}
-                {materials.length > 0 && <div className="border-t border-slate-700 px-1 pb-1">
-                  <h3 className="px-3 pt-3 font-semibold">Dziś w branży</h3>
-                  <PublicationRows records={materials.slice(0, 4)} companies={companies} />
-                </div>}
-              </div>
-            </details>
-          );
-        })}
-        {!Object.values(companies).some(inLocation) && <p className="text-sm text-slate-300">Brak spółek w katalogu dla tego wyboru.</p>}
+            const average = changes.length ? changes.reduce((sum, change) => sum + change, 0) / changes.length : null;
+            return (
+              <details key={sector} className="group border-t border-slate-700/70">
+                <summary className={`${sectorColumns} min-h-11 cursor-pointer list-none rounded-lg py-1.5 text-right text-xs tabular-nums hover:bg-slate-700/25 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-sky-300 marker:hidden [&::-webkit-details-marker]:hidden`}>
+                  <strong className="flex min-w-0 items-center gap-1.5 text-left text-sm">
+                    <span aria-hidden="true" className="shrink-0 text-sky-300 group-open:rotate-90">›</span>
+                    <span className="truncate" title={sector}>{sector}</span>
+                  </strong>
+                  <span className="text-slate-300"><span className="sr-only">Liczba spółek </span>{members.length}</span>
+                  <span className={materials.length ? "font-semibold text-sky-300" : "text-slate-400"}>
+                    <span className="sr-only">Publikacje dziś </span>{materials.length}
+                  </span>
+                  <span className={`whitespace-nowrap font-semibold ${tone(average)}`}>
+                    <span className="sr-only">Średnia zmiana dzienna </span>{average == null ? "—" : pct(average)}
+                  </span>
+                </summary>
+                <div className="border-t border-slate-700">
+                  {tradeSectors.has(sector) && <div className="border-b border-slate-700/60 px-4 py-3 text-sm">
+                    <Link className={link} href="/handel/">Handel międzynarodowy i regulacje dla AI i chipów</Link>
+                  </div>}
+                  {members.map(([id, company]) => {
+                    const quote = quotes.get(id);
+                    return (
+                      <div key={id} id={`tech-company-${id}`} className="border-b border-slate-700/60 last:border-b-0">
+                        <button type="button" aria-expanded={focus === id} onClick={() => setFocus(focus === id ? "" : id)}
+                          className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left hover:bg-slate-700/25">
+                          <span className="min-w-0"><span className="block break-words font-medium text-sky-200">{company.name}</span>
+                            {quote && <span className="text-xs text-slate-300">{id} · {quote.country}</span>}</span>
+                          <span className="text-right text-sm tabular-nums">{quote ? <>{num(quote.price)} {quote.currency}
+                            <span className={`block ${tone(quote.change_pct)}`}>{pct(quote.change_pct)}</span></> : "—"}</span>
+                        </button>
+                        {focus === id && <CompanyDetail key={id} id={id} company={company} companies={companies} quotes={quotes}
+                          records={records} relationships={relationships} />}
+                      </div>
+                    );
+                  })}
+                  {materials.length > 0 && <div className="border-t border-slate-700 px-1 pb-1">
+                    <h3 className="px-3 pt-3 font-semibold">Dziś w branży</h3>
+                    <PublicationRows records={materials.slice(0, 4)} companies={companies} />
+                  </div>}
+                </div>
+              </details>
+            );
+          })}
+        </div> : <p className="text-sm text-slate-300">Brak spółek w katalogu dla tego wyboru.</p>}
         {prices.length > 0 && <p className="text-xs text-slate-300">Średnia obejmuje spółki z dostępną zmianą d/d. Rynki mają różne godziny sesji.</p>}
       </section>
       <aside className="min-w-0 space-y-4">
