@@ -24,12 +24,12 @@ export function CompanyNetwork({ focus, rows, companies, onFocus }: {
             onClick={() => onFocus(id)} onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onFocus(id); }
             }}>
-            <path d={`M ${center - 46} ${mid} C 242 ${mid}, 245 ${y}, 204 ${y}`} fill="none" stroke="#7dd3fc" strokeWidth="2" opacity=".8" />
-            <rect x="14" y={y - 19} width="190" height="38" rx="9" fill="#0d1728" stroke="#58728f" strokeWidth="2" />
+            <path d={`M ${center - 46} ${mid} C 242 ${mid}, 245 ${y}, 204 ${y}`} fill="none" stroke="#d9c79a" strokeWidth="2" opacity=".8" />
+            <rect x="14" y={y - 19} width="190" height="38" rx="9" fill="#14181f" stroke="#58728f" strokeWidth="2" />
             <text x="109" y={y + 6} textAnchor="middle" fill="#e2e8f0" fontSize="19">{name(id)}</text>
           </g>;
         })}
-        <rect x={center - 46} y={mid - 24} width="260" height="48" rx="12" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="2" />
+        <rect x={center - 46} y={mid - 24} width="260" height="48" rx="12" fill="#0c4a6e" stroke="#cdbf93" strokeWidth="2" />
         <text x={center + 84} y={mid + 7} textAnchor="middle" fill="#f1f5f9" fontSize="22" fontWeight="650">{name(focus)}</text>
       </svg>
       <p className="px-2 text-xs text-slate-300">Linia oznacza wspólne wystąpienie w udokumentowanej relacji. Kierunek i rodzaj współpracy są w wierszach poniżej.</p>

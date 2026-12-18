@@ -345,3 +345,12 @@ Raporty układają się jeden pod drugim, lista jest zapisana tylko w przegląda
   Rozmowy (linie przerywane, tylko doniesienia). Szczegół węzła pod mapą; brak kwoty to „Kwota nieujawniona”.
 - Poza Procesem (Powiązania, Zastosowania) mapa ma ten sam panel wykresów pod spodem (`FlowWithCharts`).
 - Karta „+ Raport” została zastąpiona tym wzorcem; opis działalności jest jedną linią „O spółce” na górze Faktów.
+
+## Nawigacja i wygląd
+
+- Cztery wejścia: **Dziś** (Rynek dziś, Świat i regiony), **Spółki** (Proces, Wykresy, Powiązania, Roadmapy, Zastosowania),
+  **Wydarzenia** (Publikacje, Kalendarz, Radar wypowiedzi), **Tematy** (Trendy, Handel i regulacje).
+  Na komputerze stała kolumna, na telefonie belka z czterema wejściami i podstronami aktywnej grupy nad nią.
+  Adresy podstron się nie zmieniły.
+- Paleta jest zdefiniowana w `web/app/globals.css` (`@theme`): neutralny grafit, ciepły tekst, jeden piaskowy akcent
+  dla aktywnego wyboru, spokojna zieleń i czerwień przy zmianach kursów.

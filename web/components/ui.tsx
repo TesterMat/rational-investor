@@ -52,41 +52,50 @@ export function Details({ summary, children }: { summary: string; children: Reac
 }
 
 const GROUPS = [
-  ["Rynek technologii", [["/", "Rynek dziś", "☀️"], ["/proces/", "Proces", "✓"], ["/publikacje/", "Publikacje", "📄"],
-    ["/powiazania/", "Powiązania", "🔗"], ["/zastosowania/", "Zastosowania", "🚗"], ["/handel/", "Handel", "🌐"], ["/kalendarz/", "Kalendarz", "📅"], ["/trendy/", "Trendy", "↗"], ["/roadmapy/", "Roadmapy", "◫"], ["/wykres/", "Wykresy", "📈"]]],
-  ["Narzędzia", [["/swiat/", "Świat", "🌍"], ["/radar/", "Radar wypowiedzi", "📡"],
-]],
+  ["Dziś", [["/", "Rynek dziś"], ["/swiat/", "Świat i regiony"]]],
+  ["Spółki", [["/proces/", "Proces"], ["/wykres/", "Wykresy"], ["/powiazania/", "Powiązania"], ["/roadmapy/", "Roadmapy"], ["/zastosowania/", "Zastosowania"]]],
+  ["Wydarzenia", [["/publikacje/", "Publikacje"], ["/kalendarz/", "Kalendarz"], ["/radar/", "Radar wypowiedzi"]]],
+  ["Tematy", [["/trendy/", "Trendy"], ["/handel/", "Handel i regulacje"]]],
 ] as const;
 
-/** Telefon: dolny pasek przewijany w bok. Komputer: stały panel boczny z grupami. */
+/** Cztery wejścia: Dziś, Spółki, Wydarzenia, Tematy. Komputer: stała kolumna. Telefon: zwarta belka i podstrony aktywnej grupy nad nią. */
 export function Nav() {
   const path = usePathname();
-  const isActive = (href: string) => (path === href || path === href.slice(0, -1) || (href === "/kalendarz/" && path?.replace(/\/$/, "") === "/terminy"));
+  const clean = (path || "/").replace(/\/$/, "") || "/";
+  const isActive = (href: string) => clean === (href.replace(/\/$/, "") || "/") || (href === "/kalendarz/" && clean === "/terminy");
+  const current = GROUPS.find(([, tabs]) => tabs.some(([href]) => isActive(href))) || GROUPS[0];
+  const item = "flex min-h-9 items-center rounded-md px-2 text-[13px]";
   return (
     <nav aria-label="Nawigacja" className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-800 bg-neutral-950/95 backdrop-blur md:inset-y-0 md:left-0 md:right-auto md:w-48 md:overflow-y-auto md:border-r md:border-t-0 md:px-2 md:py-3">
       <div className="hidden px-2 md:block">
         <div className="text-base font-extrabold tracking-wide">RATIONAL <span className="text-sky-400">INVESTOR</span></div>
       </div>
-      <div className="flex overflow-x-auto pb-[env(safe-area-inset-bottom)] md:block md:overflow-visible">
+      <div className="hidden md:block">
         {GROUPS.map(([group, tabs]) => (
-          <div key={group} className="contents md:block">
-            <div className="hidden px-2 pb-0.5 pt-4 text-[10px] uppercase tracking-widest text-neutral-500 md:block">{group}</div>
-            <ul className="contents md:block">
-              {tabs.map(([href, label, icon]) => {
-                const active = isActive(href);
-                return (
-                  <li key={href} className="min-w-[3.4rem] flex-1 md:min-w-0">
-                    <Link href={href} aria-current={active ? "page" : undefined}
-                      ref={active ? (el) => { if (el && window.innerWidth < 768) el.scrollIntoView({ block: "nearest", inline: "center" }); } : undefined}
-                      className={`flex min-h-8 flex-col items-center px-1 py-1 text-[10px] md:flex-row md:rounded-md md:px-2 md:text-[13px] ${active ? "text-sky-400 md:bg-neutral-800" : "text-neutral-400 md:hover:bg-neutral-800/60"}`}>
-                      <span className="text-sm md:hidden" aria-hidden>{icon}</span>{label}
-                    </Link>
-                  </li>
-                );
-              })}
+          <div key={group}>
+            <div className="px-2 pb-0.5 pt-4 text-[10px] uppercase tracking-widest text-neutral-500">{group}</div>
+            <ul>
+              {tabs.map(([href, label]) => <li key={href}>
+                <Link href={href} aria-current={isActive(href) ? "page" : undefined}
+                  className={`${item} ${isActive(href) ? "bg-neutral-800 text-sky-300" : "text-neutral-300 hover:bg-neutral-800/60"}`}>{label}</Link>
+              </li>)}
             </ul>
           </div>
         ))}
+      </div>
+      <div className="md:hidden">
+        {current[1].length > 1 && <ul className="flex gap-1 overflow-x-auto border-b border-neutral-800 px-2 py-1" aria-label={`Podstrony: ${current[0]}`}>
+          {current[1].map(([href, label]) => <li key={href} className="shrink-0">
+            <Link href={href} aria-current={isActive(href) ? "page" : undefined}
+              className={`flex min-h-8 items-center whitespace-nowrap rounded-md px-2.5 text-xs ${isActive(href) ? "bg-neutral-800 text-sky-300" : "text-neutral-300"}`}>{label}</Link>
+          </li>)}
+        </ul>}
+        <ul className="grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
+          {GROUPS.map(([group, tabs]) => <li key={group}>
+            <Link href={tabs[0][0]} aria-current={group === current[0] ? "true" : undefined}
+              className={`flex min-h-11 items-center justify-center text-[13px] font-medium ${group === current[0] ? "text-sky-300" : "text-neutral-400"}`}>{group}</Link>
+          </li>)}
+        </ul>
       </div>
     </nav>
   );

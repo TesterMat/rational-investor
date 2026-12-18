@@ -81,7 +81,7 @@ function History() {
 }
 
 function Tile({ label, value, tone: color }: { label: string; value: string | number; tone: string }) {
-  return <div className="rounded-lg border border-slate-700 bg-[#0d1728] px-3 py-2">
+  return <div className="rounded-lg border border-slate-700 bg-[#14181f] px-3 py-2">
     <div className={`text-2xl font-bold tabular-nums ${color}`}>{value}</div>
     <div className="text-xs text-slate-300">{label}</div>
   </div>;

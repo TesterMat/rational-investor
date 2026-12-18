@@ -27,20 +27,20 @@ export function TechMap({ prices, countries, continent, country, select }: {
   const [detail, setDetail] = useState(false);
   const localCountries = countries.filter((name) => !continent || continentOf(name, "") === continent);
   return (
-    <section className="space-y-3 rounded-2xl border border-slate-700 bg-[#111c2c] px-4 py-4" aria-labelledby="market-map">
+    <section className="space-y-3 rounded-2xl border border-slate-700 bg-[#171a20] px-4 py-4" aria-labelledby="market-map">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="market-map" className="text-xl font-semibold">Technologie na świecie</h2>
         <button type="button" className="rounded-lg border border-slate-600 px-3 py-2 text-sm text-sky-200" aria-pressed={detail}
           onClick={() => setDetail(!detail)}>{detail ? "Pokaż kontynenty" : "Pokaż kraje na mapie"}</button>
       </div>
-      <div className="relative mx-auto aspect-[900/357] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#0b1626]">
+      <div className="relative mx-auto aspect-[900/357] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#14181f]">
         {/* Local Natural Earth geometry, public domain. The buttons carry the interactive labels. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${BASE}/tech-world-map.svg`} alt="" aria-hidden className="absolute inset-0 h-full w-full" />
         {detail ? places.filter(([name, group]) => localCountries.includes(name) && (!continent || continent === group)).map(([name, group, x, y]) =>
           <button type="button" key={name} title={name} aria-label={name} aria-pressed={country === name}
             style={{ left: `${(x + 180) / 3.6}%`, top: `${(83 - y) / 1.428}%` }}
-            className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#0b1626] bg-sky-300 hover:z-10 hover:ring-4 hover:ring-sky-200 aria-pressed:z-10 aria-pressed:ring-4 aria-pressed:ring-white"
+            className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#14181f] bg-sky-300 hover:z-10 hover:ring-4 hover:ring-sky-200 aria-pressed:z-10 aria-pressed:ring-4 aria-pressed:ring-white"
             onClick={() => select(group, country === name ? "" : name)} />)
           : continents.map(([name, x, y]) => {
             const rows = prices.filter((row) => continentOf(row.country, row.region) === name && row.change_pct != null);
@@ -48,17 +48,17 @@ export function TechMap({ prices, countries, continent, country, select }: {
             return <button type="button" key={name} aria-pressed={continent === name}
               style={{ left: `${(x + 180) / 3.6}%`, top: `${(83 - y) / 1.428}%` }}
               onClick={() => select(continent === name ? "" : name, "")}
-              className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-lg border border-slate-500 bg-[#0b1626]/95 px-1 py-1 text-[8px] sm:px-2 sm:text-[11px] font-medium hover:border-sky-300 aria-pressed:border-sky-300 aria-pressed:bg-sky-950 lg:text-sm">
+              className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-lg border border-slate-500 bg-[#14181f]/95 px-1 py-1 text-[8px] sm:px-2 sm:text-[11px] font-medium hover:border-sky-300 aria-pressed:border-sky-300 aria-pressed:bg-sky-950 lg:text-sm">
               {name}{average != null && <span className={`ml-1 ${average > 0 ? "text-emerald-300" : average < 0 ? "text-rose-300" : "text-slate-200"}`}>{pct(average)}</span>}
             </button>;
           })}
       </div>
       <div className="flex flex-wrap gap-2">
-        <select className="min-w-0 rounded-lg border border-slate-600 bg-[#0d1728] px-3 py-2 text-sm" aria-label="Kontynent"
+        <select className="min-w-0 rounded-lg border border-slate-600 bg-[#14181f] px-3 py-2 text-sm" aria-label="Kontynent"
           value={continent} onChange={(e) => select(e.target.value, "")}>
           <option value="">Wszystkie kontynenty</option>{continents.map(([name]) => <option key={name}>{name}</option>)}
         </select>
-        <select className="min-w-0 rounded-lg border border-slate-600 bg-[#0d1728] px-3 py-2 text-sm" aria-label="Kraj"
+        <select className="min-w-0 rounded-lg border border-slate-600 bg-[#14181f] px-3 py-2 text-sm" aria-label="Kraj"
           value={country} onChange={(e) => select(continent, e.target.value)}>
           <option value="">Wszystkie kraje</option>{localCountries.map((name) => <option key={name}>{name}</option>)}
         </select>

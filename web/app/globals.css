@@ -1,55 +1,83 @@
 @import "tailwindcss";
 
-/* System wyglądu: granatowe tło i panele, cena niebieska, wartość fioletowa, wydarzenia bursztynowe. */
+/* System wyglądu: neutralny grafit, ciepły tekst, jeden przygaszony akcent (piaskowy) dla aktywnego wyboru,
+   spokojna zieleń i czerwień tylko przy zmianach kursów. */
 @theme {
-  --color-neutral-950: #080d17;
-  --color-neutral-900: #111827;
-  --color-neutral-800: #1e293b;
-  --color-neutral-700: #334155;
-  --color-neutral-600: #475569;
-  --color-neutral-500: #7c8ba1;
-  --color-neutral-400: #94a3b8;
-  --color-neutral-300: #cbd5e1;
-  --color-neutral-200: #e2e8f0;
-  --color-neutral-100: #f1f5f9;
+  --color-neutral-950: #101216;
+  --color-neutral-900: #171a20;
+  --color-neutral-800: #20242c;
+  --color-neutral-700: #2e333d;
+  --color-neutral-600: #454b57;
+  --color-neutral-500: #7d8088;
+  --color-neutral-400: #a09d96;
+  --color-neutral-300: #c6c2b8;
+  --color-neutral-200: #dedad0;
+  --color-neutral-100: #efece4;
+  --color-neutral-50: #f6f4ee;
+  --color-slate-950: #101216;
+  --color-slate-900: #171a20;
+  --color-slate-800: #20242c;
+  --color-slate-700: #2e333d;
+  --color-slate-600: #454b57;
+  --color-slate-500: #7d8088;
+  --color-slate-400: #a09d96;
+  --color-slate-300: #c6c2b8;
+  --color-slate-200: #dedad0;
+  --color-slate-100: #efece4;
+  --color-slate-50: #f6f4ee;
+  --color-sky-950: #2a2923;
+  --color-sky-900: #34322a;
+  --color-sky-800: #4a4638;
+  --color-sky-700: #6b6450;
+  --color-sky-600: #8a8062;
+  --color-sky-500: #b3a67c;
+  --color-sky-400: #cdbf93;
+  --color-sky-300: #d9cda6;
+  --color-sky-200: #e6dcbc;
+  --color-sky-100: #f0e9d2;
+  --color-sky-50: #f7f3e6;
+  --color-emerald-300: #8fcfae;
+  --color-emerald-400: #6fbf98;
+  --color-rose-300: #e3a0a0;
+  --color-rose-400: #d98686;
 }
 
 :root { color-scheme: dark; }
 
 body {
-  background: #080d17;
+  background: #101216;
   color: #f1f5f9;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
 input:not([type="checkbox"]):not([type="range"]), select {
-  background: #111827;
-  border: 1px solid #263449;
+  background: #171a20;
+  border: 1px solid #2e333d;
   border-radius: 0.5rem;
   padding: 0.4rem 0.6rem;
   width: 100%;
   font-variant-numeric: tabular-nums;
 }
 
-input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: none; accent-color: #0ea5e9; }
+input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: none; accent-color: #b3a67c; }
 
-:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #cdbf93; outline-offset: 2px; }
 button, a, select, summary { min-height: 1.75rem; }
 
 :root {
-  --calendar-surface: #111c2c;
-  --calendar-border: #2a384c;
-  --calendar-divider: #263449;
-  --calendar-muted: #aab8ca;
-  --calendar-date: #bae6fd;
+  --calendar-surface: #171a20;
+  --calendar-border: #2e333d;
+  --calendar-divider: #2e333d;
+  --calendar-muted: #b9b4a8;
+  --calendar-date: #e6dcbc;
 }
 
 .calendar-page {
   width: 100%;
   max-width: 72rem;
   margin-inline: auto;
-  padding: .75rem .75rem 5rem;
+  padding: .75rem .75rem 7rem;
   display: flex;
   flex-direction: column;
   gap: .75rem;

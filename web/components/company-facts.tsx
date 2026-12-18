@@ -55,7 +55,7 @@ function FactsTable({ records, chart, loading }: {
               <span className="text-slate-400" aria-label="Brak pomiaru">—</span>}
           </td>
         </tr>
-        <tr id={controls} hidden={!open} className="calendar-expanded bg-[#0d1728]">
+        <tr id={controls} hidden={!open} className="calendar-expanded bg-[#14181f]">
           <td colSpan={4}>
             <div className="space-y-1 text-xs text-slate-300">
               <p className="text-sm font-semibold text-slate-100">{row.title}</p>

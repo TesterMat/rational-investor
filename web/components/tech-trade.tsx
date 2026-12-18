@@ -24,7 +24,7 @@ const topics = {
 } as const;
 
 const kinds = {
-  agreement: { name: "Porozumienie", color: "#7dd3fc" },
+  agreement: { name: "Porozumienie", color: "#d9c79a" },
   rule: { name: "Regulacja", color: "#fbbf24" },
   report: { name: "Raport", color: "#c4b5fd" },
   risk: { name: "Zakłócenie dostaw", color: "#fda4af" },
@@ -64,7 +64,7 @@ export const tradeCalendar: Publication[] = registry.flatMap((row) => row.consul
   history: false,
 }] : []);
 
-const controls = "min-h-10 max-w-full rounded-lg border border-slate-600 bg-[#0d1728] px-3 py-2 text-sm text-slate-100";
+const controls = "min-h-10 max-w-full rounded-lg border border-slate-600 bg-[#14181f] px-3 py-2 text-sm text-slate-100";
 const panel = "calendar-panel";
 
 function Map({ rows, selected, focus, onPlace, onDocument }: {
@@ -79,7 +79,7 @@ function Map({ rows, selected, focus, onPlace, onDocument }: {
   })));
   const involved = new Set(rows.flatMap((item) => item.places));
   return (
-    <div className="relative aspect-[900/357] min-h-44 overflow-hidden rounded-xl border border-slate-800 bg-[#0b1626]">
+    <div className="relative aspect-[900/357] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#14181f]">
       {/* Shared Natural Earth map, public domain. */}
       <svg viewBox="0 0 900 357" role="group" aria-label="Mapa dokumentów handlowych" className="absolute inset-0 h-full w-full">
         <image href={`${BASE}/tech-world-map.svg`} width="900" height="357" aria-hidden="true" />
@@ -109,9 +109,9 @@ function Map({ rows, selected, focus, onPlace, onDocument }: {
             }}>
             <circle cx={place.x} cy={place.y} r="23" fill="transparent" />
             <circle cx={place.x} cy={place.y} r={focus === id ? 10 : 7} fill={involved.has(id as Place) ? "#e0f2fe" : "#64748b"}
-              stroke={focus === id ? "#38bdf8" : "#0b1626"} strokeWidth="3" />
+              stroke={focus === id ? "#cdbf93" : "#14181f"} strokeWidth="3" />
             <text x={place.x} y={place.y + place.labelY} textAnchor="middle" fill="#e2e8f0" fontWeight="650" fontSize="21"
-              stroke="#0b1626" strokeWidth="4" paintOrder="stroke">{place.name}</text>
+              stroke="#14181f" strokeWidth="4" paintOrder="stroke">{place.name}</text>
           </g>
         ))}
       </svg>

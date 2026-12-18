@@ -22,12 +22,12 @@ export function TechChart({ ticker, name, from, to }: { ticker: string; name: st
     if (points.length < 2) return;
     const chart = createChart(box.current, {
       height: 190, autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "#0d1728" }, textColor: "#a9b8cb" },
-      grid: { horzLines: { color: "#22314a" }, vertLines: { color: "#182640" } },
+      layout: { background: { type: ColorType.Solid, color: "#14181f" }, textColor: "#b9b4a8" },
+      grid: { horzLines: { color: "#262b34" }, vertLines: { color: "#1c2028" } },
       rightPriceScale: { minimumWidth: 68 },
       handleScroll: false, handleScale: false,
     });
-    chart.addSeries(LineSeries, { color: "#7dd3fc", lineWidth: 2, priceLineVisible: false }).setData(points);
+    chart.addSeries(LineSeries, { color: "#d9c79a", lineWidth: 2, priceLineVisible: false }).setData(points);
     chart.timeScale().setVisibleRange({ from: (Date.parse(from) / 1000) as UTCTimestamp, to: (Date.parse(to) / 1000) as UTCTimestamp });
     return () => chart.remove();
   }, [data, from, to]);

@@ -76,7 +76,7 @@ export default function TrendPage() {
     <section className={`${box} space-y-2`} id="scenariusz">
       <h2 className="font-semibold">Mój scenariusz rynkowy</h2>
       <div className="flex flex-wrap gap-2 text-sm">
-        <label className="flex items-center gap-1">Trend <select className="!w-auto max-w-full" value={draft.subject}
+        <label className="flex min-w-0 max-w-full items-center gap-1">Trend <select className="!w-auto min-w-0 max-w-full" value={draft.subject}
           onChange={(e) => { setSaved(false); setDraft({ ...draft, subject: e.target.value }); }}>
           {trends.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}
         </select></label>
@@ -85,7 +85,7 @@ export default function TrendPage() {
       </div>
       {([["thesis", "Co według mnie się zmieni?"], ["evidence", "Jakie dane to potwierdzą?"], ["invalidation", "Co mnie przekona, że się mylę?"]] as const)
         .map(([key, title]) => <label key={key} className="block text-xs">{title}
-          <textarea rows={2} className="mt-1 block w-full rounded-md border border-slate-700 bg-[#0d1728] p-2 text-sm" value={draft[key]}
+          <textarea rows={2} className="mt-1 block w-full rounded-md border border-slate-700 bg-[#14181f] p-2 text-sm" value={draft[key]}
             onChange={(e) => { setSaved(false); setDraft({ ...draft, [key]: e.target.value }); }} />
         </label>)}
       <button type="button" disabled={saved || !draft.thesis.trim()}

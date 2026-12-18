@@ -45,8 +45,8 @@ export function PriceValueChart({ history, value, lo, hi, price }: {
       {lo != null && hi != null && <rect x={L} width={W - L - 4} y={y(hi)} height={Math.max(1, y(lo) - y(hi))} fill="#f59e0b" fillOpacity="0.08" />}
       <line x1={L} x2={W - 4} y1={y(value)} y2={y(value)} stroke="#34d399" strokeWidth="1.5" strokeDasharray="6 3" />
       <text x={W - 6} y={y(value) - 4} fontSize="9" fill="#34d399" textAnchor="end">wartość {num(value, 0)}</text>
-      <path d={line} fill="none" stroke="#38bdf8" strokeWidth="2" />
-      <circle cx={x(pts.length - 1)} cy={y(pts[pts.length - 1].c)} r="3.5" fill="#38bdf8" />
+      <path d={line} fill="none" stroke="#cdbf93" strokeWidth="2" />
+      <circle cx={x(pts.length - 1)} cy={y(pts[pts.length - 1].c)} r="3.5" fill="#cdbf93" />
       <text x={L} y={H - 4} fontSize="9" fill="#888">{pts[0].d}</text>
       <text x={W - 4} y={H - 4} fontSize="9" fill="#888" textAnchor="end">dziś</text>
     </svg>

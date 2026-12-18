@@ -76,7 +76,7 @@ function Chart({ bars, kind, scale, compare, events, lines, livePrice, visible, 
     });
     const main = kind === "Świece"
       ? chart.addSeries(CandlestickSeries, { upColor: "#34d399", downColor: "#f87171", borderVisible: false, wickUpColor: "#34d399", wickDownColor: "#f87171" })
-      : chart.addSeries(AreaSeries, { lineColor: "#38bdf8", topColor: "rgba(56,189,248,0.28)", bottomColor: "rgba(56,189,248,0.02)", lineWidth: 2 });
+      : chart.addSeries(AreaSeries, { lineColor: "#cdbf93", topColor: "rgba(56,189,248,0.28)", bottomColor: "rgba(56,189,248,0.02)", lineWidth: 2 });
     if (kind === "Świece") main.setData(bars.map((b) => ({ time: disp(b.t), open: b.o, high: b.h, low: b.l, close: b.c })));
     else main.setData(bars.map((b) => ({ time: disp(b.t), value: b.c })));
     main.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.2 } });

@@ -22,7 +22,7 @@ import {
 
 type View = "market" | "publications" | "relationships" | "calendar" | "trade" | "northAmerica" | "roadmaps";
 const panel = "calendar-panel";
-const control = "min-h-8 rounded-md border border-slate-600 bg-[#0d1728] px-2 py-1 text-xs text-slate-100";
+const control = "min-h-8 rounded-md border border-slate-600 bg-[#14181f] px-2 py-1 text-xs text-slate-100";
 const link = "text-sky-300 underline decoration-sky-300/50 underline-offset-4 hover:text-sky-100";
 const tradeSectors = new Set(["AI i platformy", "Półprzewodniki", "Maszyny do produkcji chipów"]);
 const prioritySectors = ["AI i platformy", "Półprzewodniki", "Cyberbezpieczeństwo", "Robotyka", "Oprogramowanie i chmura"];
@@ -69,7 +69,7 @@ function CompanyDetail({ id, company, companies, quotes, records, relationships 
   const second = quotes.get(comparison);
 
   return (
-    <div className="space-y-2 border-y border-slate-700 bg-[#0d1728] p-2 sm:p-3">
+    <div className="space-y-2 border-y border-slate-700 bg-[#14181f] p-2 sm:p-3">
       <CompanyEnthusiasm name={company.name} quote={selected} prices={[...quotes.values()]} />
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
           <Link className={link} href={`/roadmapy/?t=${encodeURIComponent(id)}`}>Roadmapa</Link>
@@ -210,7 +210,7 @@ function DailyFocus({ companies, records, sources, checked, relationships }: {
               </td>
             </tr>
             <tr id={`focus-${first.id}`} hidden={expanded !== key}>
-              <td colSpan={3} className="bg-[#0d1728] px-3 py-2">
+              <td colSpan={3} className="bg-[#14181f] px-3 py-2">
                 <ul className="divide-y divide-slate-700/60">
                   {rows.map((row, index) => <li key={row.id} className="space-y-1 py-2">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">

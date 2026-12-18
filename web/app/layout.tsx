@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Rational Investor", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#080d17", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#101216", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

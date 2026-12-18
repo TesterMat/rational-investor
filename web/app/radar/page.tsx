@@ -162,7 +162,7 @@ function People({ r }: { r: Radar }) {
   );
 }
 
-const REL_COLOR: Record<string, string> = { konkurent: "#f87171", dostawca: "#fbbf24", klient: "#34d399", partner: "#38bdf8", inwestor: "#a78bfa", akcjonariusz: "#a78bfa", regulator: "#f472b6", inne: "#a3a3a3" };
+const REL_COLOR: Record<string, string> = { konkurent: "#f87171", dostawca: "#fbbf24", klient: "#34d399", partner: "#cdbf93", inwestor: "#a78bfa", akcjonariusz: "#a78bfa", regulator: "#f472b6", inne: "#a3a3a3" };
 
 function Relations({ r }: { r: Radar }) {
   const entries = Object.values(r.relations);

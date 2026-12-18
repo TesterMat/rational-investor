@@ -49,14 +49,14 @@ export function TechNorthAmerica({ companies, prices, records }: {
         <h2 className="text-xl font-semibold">USA, Kanada i Meksyk</h2>
         <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div className="space-y-3">
-            <svg viewBox="90 3 260 195" role="group" aria-label="Mapa Ameryki Północnej" className="w-full max-h-80 rounded-xl bg-[#0b1626]">
+            <svg viewBox="90 3 260 195" role="group" aria-label="Mapa Ameryki Północnej" className="w-full max-h-80 rounded-xl bg-[#14181f]">
               <image href={`${BASE}/tech-world-map.svg`} width="900" height="357" aria-hidden="true" />
               {Object.entries(countries).map(([id, c]) => <g key={id} role="button" aria-label={c.name}
                 tabIndex={0} aria-pressed={selected === id} className="cursor-pointer focus:outline-none focus-visible:[&>rect]:stroke-white"
                 onClick={() => setSelected(selected === id ? "" : id as Country)} onKeyDown={(e) => {
                   if (e.key === " " || e.key === "Enter") { e.preventDefault(); setSelected(selected === id ? "" : id as Country); }
                 }}>
-                <rect x={c.x - 31} y={c.y - 10} width="62" height="20" rx="6" fill={selected === id ? "#075985" : "#101c30"} stroke="#7dd3fc" />
+                <rect x={c.x - 31} y={c.y - 10} width="62" height="20" rx="6" fill={selected === id ? "#075985" : "#101c30"} stroke="#d9c79a" />
                 <text x={c.x} y={c.y + 4} textAnchor="middle" fill="#e2e8f0" fontSize="11">{c.name}</text>
               </g>)}
             </svg>
