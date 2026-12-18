@@ -13,6 +13,7 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 REFRESH = timedelta(minutes=30)
+EXPORT_REVISION = 2
 SOURCE = "Yahoo Finance (dane opóźnione, waluta lokalna)"
 CURRENCY = {"AS": "EUR", "DE": "EUR", "PA": "EUR", "HE": "EUR", "MI": "EUR", "ST": "SEK", "WA": "PLN", "L": "GBp",
             "TW": "TWD", "KS": "KRW", "T": "JPY", "HK": "HKD", "NS": "INR", "AX": "AUD", "JO": "ZAc", "TO": "CAD"}
@@ -67,10 +68,12 @@ def fetch() -> tuple[list[dict], list[str], dict]:
     rows, missing, candles = [], [], {}
     for c in uni:
         try:
-            df = data[c["ticker"]].dropna(subset=["Close"])
+            frame = data[c["ticker"]].dropna(subset=["Close"]) if c["ticker"] in data.columns.get_level_values(0) else None
+            if (frame is None or frame.empty) and c["ticker"] == "CBF.WA":
+                frame = yf.Ticker(c["ticker"]).history(period="10y", auto_adjust=False).dropna(subset=["Close"])
             cs = [[str(i.date()), round(float(r["Open"]), 4), round(float(r["High"]), 4), round(float(r["Low"]), 4),
                    round(float(r["Close"]), 4), int(r["Volume"]) if r["Volume"] == r["Volume"] else 0]
-                  for i, r in df.iterrows()]
+                  for i, r in frame.iterrows()] if frame is not None else []
             summary = summarize([(x[0], x[4]) for x in cs])
         except Exception:
             cs, summary = [], None
@@ -86,7 +89,7 @@ def update(now: datetime, state: dict, fetcher=fetch, chart_dir: Path | None = N
     """Odświeża state['world'] najwyżej raz na 30 minut; przy błędzie zostawia poprzednie dane."""
     w = state.get("world") or {}
     try:
-        if w.get("rows") and now - datetime.fromisoformat(w["updated"]) < REFRESH:
+        if w.get("rows") and state.get("world_revision") == EXPORT_REVISION and now - datetime.fromisoformat(w["updated"]) < REFRESH:
             return
     except (KeyError, ValueError):
         pass
@@ -98,6 +101,7 @@ def update(now: datetime, state: dict, fetcher=fetch, chart_dir: Path | None = N
     if missing:
         log.warning("Widok Świat: brak danych dla %s", ", ".join(missing))
     if rows:
+        state["world_revision"] = EXPORT_REVISION
         state["world"] = {"updated": now.isoformat(), "rows": rows, "missing": missing, "source": SOURCE}
         if chart_dir:
             for r in rows:

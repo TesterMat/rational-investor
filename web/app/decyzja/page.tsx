@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Badge, Card, Details, Page, Src } from "@/components/ui";
 import { Num } from "@/components/fields";
 import { Dossier } from "@/components/dossier";
+import { journalDecisions as DECISIONS, journalKey, type DecisionEntry } from "@/lib/decision-journal";
 import { num, plTime, useData, useStored } from "@/lib/data";
 
 const CHECKS = [
@@ -19,18 +20,13 @@ const CHECKS = [
   "Wielkość pozycji mieści się w moich limitach.",
   "Znam warunki, które unieważniają moją tezę.",
 ];
-type Entry = {
-  id: string; time: string; ticker: string; decision: string; thesis: string; price: number; value: number;
-  against: string; invalidation: string; exitPlan: string; emotion: string; checks: boolean[]; outcome?: string;
-};
-const DECISIONS = ["Nie robię nic (czekam)", "Rozważam zakup", "Rozważam sprzedaż", "Odrzucam tezę"];
 const EMOTIONS = ["spokój", "ekscytacja / FOMO", "strach", "niepewność", "presja czasu"];
 const BLANK = { ticker: "", decision: DECISIONS[0], thesis: "", price: 0, value: 0, against: "", invalidation: "", exitPlan: "", emotion: EMOTIONS[0] };
 
 export default function DecisionPage() {
   const [checks, setChecks] = useStored<boolean[]>("decyzja-checks", CHECKS.map(() => false));
   const [draft, setDraft] = useStored<typeof BLANK>("decyzja-draft", BLANK);
-  const [journal, setJournal] = useStored<Entry[]>("dziennik", []);
+  const [journal, setJournal] = useStored<DecisionEntry[]>(journalKey, []);
   const [msg, setMsg] = useState("");
   const { data } = useData();
   const done = checks.filter(Boolean).length;
@@ -107,7 +103,7 @@ export default function DecisionPage() {
         </div>
       </Card>
 
-      <Card title={`Dziennik decyzji (${journal.length})`}>
+      <section id="dziennik"><Card title={`Dziennik decyzji (${journal.length})`}>
         {journal.length ? journal.map((e) => (
           <div key={e.id} className="mb-3 border-b border-neutral-800 pb-3 text-sm last:border-0">
             <div className="flex flex-wrap items-center gap-2"><b>{e.ticker}</b><Badge>{e.decision}</Badge><Badge kind={e.checks.every(Boolean) ? "ok" : "warn"}>{e.checks.filter(Boolean).length}/{CHECKS.length}</Badge>
@@ -127,7 +123,7 @@ export default function DecisionPage() {
           </div>
         )) : <p className="text-sm text-neutral-400">Pusto. Zapisuj także decyzje „nie robię nic” – one też są decyzjami.</p>}
         <Src>Dziennik jest zapisany tylko na tym urządzeniu. Wyczyszczenie danych przeglądarki go usunie.</Src>
-      </Card>
+      </Card></section>
     </Page>
   );
 }
